@@ -3478,6 +3478,242 @@ public double findMedianSortedArrays(int[] nums1, int[] nums2) {
 /*
     146. PROBLEM DESCRIPTION (https://leetcode.com/problems/excel-sheet-column-title/)
 */
+public String convertToTitle(int columnNumber) {
+    StringBuffer sb = new StringBuffer();
+    while(columnNumber>0)
+    {
+        columnNumber--;
+        sb.insert(0,(char)('A'+columnNumber%26));
+        columnNumber/=26;
+    }
+    return sb.toString();
+}
+
+/*
+    147. PROBLEM DESCRIPTION (https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)
+*/
+public int[] twoSum(int[] numbers, int target) {
+    int left = 0, right=numbers.length-1, cur_sum;
+    while(left<right)
+    {
+        cur_sum = numbers[left] + numbers[right];
+        if(cur_sum <target)
+            left++;
+        else if(cur_sum > target)
+            right--;
+        else
+            return new int[]{left+1, right+1};
+    }
+    return new int[]{-1,-1};
+}
+
+/*
+    148. PROBLEM DESCRIPTION (https://leetcode.com/problems/zigzag-conversion/)
+*/
+public String convert(String s, int numRows) {
+    if(numRows==1)
+        return s;
+    StringBuffer sb_arr[] = new StringBuffer[numRows], result= new StringBuffer();
+    for(int i=0;i<numRows; i++)
+        sb_arr[i] = new StringBuffer();
+    int direction = 1, current_row=-1;
+    for(char c: s.toCharArray())
+    {
+        current_row += direction;
+        sb_arr[current_row].append(c);
+        if(current_row==0)
+            direction=1;
+        else if (current_row==numRows-1)
+            direction=-1;
+    }
+    for(StringBuffer sb: sb_arr)
+        result.append(sb);
+    return result.toString();
+}
+
+/*
+    149. PROBLEM DESCRIPTION (https://leetcode.com/problems/sum-root-to-leaf-numbers/)
+*/
+public int sumNumbers(TreeNode root) {
+    return helper(root, 0);
+}
+public int helper(TreeNode root, int cur_num)
+{
+    if(root==null)
+        return 0;
+    int cur_sum = cur_num*10 + root.val;
+    if(root.left==null && root.right==null)
+        return cur_sum;
+    int left_sum = helper(root.left, cur_sum), right_sum = helper(root.right, cur_sum);
+    return left_sum+right_sum;
+}
+
+/*
+    150. PROBLEM DESCRIPTION (https://leetcode.com/problems/burst-balloons/)
+*/
+public int maxCoins(int[] nums) {
+    int new_n = nums.length+2, n = nums.length, right, cur_prod;
+    int extended_nums[]=new int[new_n], dp[][] = new int[new_n][new_n];
+    for(int i=0; i<n;i++)
+        extended_nums[i+1] = nums[i];
+    extended_nums[0] = 1;
+    extended_nums[new_n-1] = 1;
+    for(int size=2; size<new_n; size++)
+    {
+        for(int left=0; left<new_n-size; left++)
+        {
+            right = left+size;
+            for(int k=left+1; k<right; k++)
+            {
+                cur_prod = extended_nums[left]*extended_nums[k]*extended_nums[right];
+                dp[left][right] = Math.max(dp[left][right], cur_prod+dp[left][k]+dp[k][right]);
+            }
+        }
+    }
+    return dp[0][new_n-1];
+}
+
+/*
+    151. PROBLEM DESCRIPTION (https://leetcode.com/problems/isomorphic-strings/)
+*/
+public boolean isIsomorphic(String s, String t) {
+    HashMap<Character, Character> hmap = new HashMap<>();
+    HashSet<Character> reverse_set = new HashSet<>();
+    char s_arr[]=s.toCharArray(), t_arr[]=t.toCharArray(), cur_s, cur_t;
+    int n = s_arr.length;
+    for(int i=0; i<n; i++)
+    {
+        cur_s = s_arr[i];
+        cur_t = t_arr[i];
+        if(hmap.containsKey(cur_s))
+        {
+            if(hmap.get(cur_s)!=cur_t)
+                return false;
+        }
+        else
+        {
+            if(reverse_set.contains(cur_t))
+                return false;
+            hmap.put(cur_s, cur_t);
+            reverse_set.add(cur_t);
+        }
+    }
+    return true;
+}
+
+/*
+    152. PROBLEM DESCRIPTION (https://leetcode.com/problems/ugly-number/)
+*/
+public boolean isUgly(int n) {
+    if(n<=0)
+        return false;
+    while(n%2==0)
+        n/=2;
+    while(n%5==0)
+        n/=5;
+    while(n%3==0)
+        n/=3;
+    return n==1;
+}
+
+/*
+    153. PROBLEM DESCRIPTION (https://leetcode.com/problems/restore-ip-addresses/)
+*/
+public List<String> restoreIpAddresses(String s) {
+    List<String> result = new ArrayList<>();
+    int n = s.length();
+    helper(s.toCharArray(), result, 0, new ArrayList<String>(), n);
+    return result;
+}
+public void helper(char[] sarr, List<String> result, int current_index, List<String> ip_list, int n)
+{
+    if(current_index == n)
+        return;
+    int ip_index=ip_list.size()-1;
+    if(ip_index==2)
+    {
+        int subip_len = n - current_index;
+        if((subip_len==1) || (subip_len<4 && sarr[current_index]!='0'))
+        {
+            StringBuffer sb = new StringBuffer();
+            for(String x: ip_list)
+            {
+                sb.append(x);
+                sb.append('.');
+            }
+            int cur_num = 0;
+            for(int i=current_index; i<n; i++)
+            {
+                cur_num = cur_num*10 + (sarr[i]-'0');
+                sb.append(sarr[i]);
+            }
+            if(cur_num>255)
+                return;
+            result.add(sb.toString());
+        }
+        return;
+    }
+    int cur_num=0;
+    for(int i=0;i<3 && i+current_index<n;i++)
+    {
+        char c = sarr[i+current_index];
+        cur_num = cur_num*10 + (c-'0');
+        if(i==0 && sarr[current_index]=='0')
+        {
+            ip_list.add(String.valueOf(c));
+            helper(sarr, result, current_index+i+1, ip_list, n);
+            ip_list.remove(ip_list.size()-1);
+            return;
+        }
+        if(cur_num>255)
+            return;
+        ip_list.add(String.valueOf(cur_num));
+        helper(sarr, result, current_index+i+1, ip_list, n);
+        ip_list.remove(ip_list.size()-1);
+    }
+}
+
+/*
+    154. PROBLEM DESCRIPTION (https://leetcode.com/problems/triangle/)
+*/
+public int minimumTotal(List<List<Integer>> triangle) {
+    int triangle_size = triangle.size();
+    List<Integer> dp_prev =triangle.get(triangle.size()-1), dp_cur;
+    for(int size = 1; size<triangle_size; size++)
+    {
+        dp_cur = new ArrayList<>();
+        for(int i=0; i<triangle_size-size; i++)
+            dp_cur.add(triangle.get(triangle_size-size-1).get(i)+Math.min(dp_prev.get(i), dp_prev.get(i+1)));
+        dp_prev = dp_cur;
+    }
+    return dp_prev.get(0);
+}
+
+/*
+    155. PROBLEM DESCRIPTION (https://leetcode.com/problems/binary-tree-paths/)
+*/
+public List<String> binaryTreePaths(TreeNode root) {
+    List<String> result = new ArrayList<>();
+    helper(root, result, new StringBuffer());
+    return result;
+}
+public void helper(TreeNode root, List<String> result, StringBuffer sb)
+{
+    if(root==null)
+        return;
+    String cur_str = String.valueOf(root.val);
+    sb.append(cur_str);
+    if(root.left==null && root.right==null)
+    {
+        result.add(sb.toString());
+        sb.setLength(sb.length()-cur_str.length());
+        return;
+    }
+    sb.append("->");
+    helper(root.left, result, sb);
+    helper(root.right, result, sb);
+    sb.setLength(sb.length()-2-cur_str.length());
+}
 
 public static void main(String args[])
 {

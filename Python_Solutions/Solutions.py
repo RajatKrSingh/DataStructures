@@ -2626,7 +2626,160 @@ def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
 '''
     146. PROBLEM DESCRIPTION (https://leetcode.com/problems/excel-sheet-column-title/)
 '''
+def convertToTitle(self, columnNumber: int) -> str:
+    result = ''
+    while columnNumber>0:
+        result = chr(ord('A')+(columnNumber-1)%26) + result
+        columnNumber = (columnNumber-1)//26
+    return result
 
+'''
+    147. PROBLEM DESCRIPTION (https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)
+'''
+def twoSum(self, numbers: list[int], target: int) -> list[int]:
+    left, right = 0, len(numbers)-1
+    while left<right:
+        cur_sum = numbers[left]+numbers[right]
+        if cur_sum < target:
+            left+=1
+        elif cur_sum > target:
+            right-=1
+        else:
+            return [left+1, right+1]
+    return []
+
+'''
+    148. PROBLEM DESCRIPTION (https://leetcode.com/problems/zigzag-conversion/)
+'''
+def convert(self, s: str, numRows: int) -> str:
+    if numRows == 1:
+        return s
+    row_strings, n = ["" for _ in range(numRows)], len(s)
+    for step in range(numRows):
+        iterator_index = step
+        while iterator_index < n:
+            prev_index, iterator_index = iterator_index, iterator_index + 2*numRows -2
+            row_strings[step] += s[prev_index]
+            if step == 0 or step == numRows-1:
+                continue
+            if prev_index +2*(numRows -step) -2<n:
+                row_strings[step] += s[prev_index +2*(numRows -step) -2]
+    return "".join(row_strings)
+
+'''
+    149. PROBLEM DESCRIPTION (https://leetcode.com/problems/sum-root-to-leaf-numbers/)
+'''
+def sumNumbers(self, root: TreeNode | None) -> int:
+    def helper(root, val):
+        if not root:
+            return 0
+        cur_sum = val*10 + root.val
+        if not root.left and not root.right:
+            return cur_sum
+        return helper(root.left, cur_sum) + helper(root.right, cur_sum)
+    return helper(root, 0)
+
+'''
+    150. PROBLEM DESCRIPTION (https://leetcode.com/problems/burst-balloons/)
+'''
+def maxCoins(self, nums: list[int]) -> int:
+    extended_nums, n = [1]+nums+[1], len(nums)
+    dp = [[0]*(n+2) for _ in range(n+3)]
+    for size in range(2, n+2):
+        for left in range(n-size+2):
+            right = left+size
+            for k in range(left+1, right):
+                cur_prod = extended_nums[left]*extended_nums[k]*extended_nums[right]
+                dp[left][right] = max(dp[left][right], cur_prod+dp[left][k]+dp[k][right])
+    return dp[0][n+1]
+
+'''
+    151. PROBLEM DESCRIPTION (https://leetcode.com/problems/isomorphic-strings/)
+'''
+def isIsomorphic(self, s: str, t: str) -> bool:
+    mapping_dict, reverse_set, n = {}, set(), len(s)
+    for i in range(n):
+        cur_s, cur_t = s[i], t[i]
+        if cur_s in mapping_dict:
+            if mapping_dict[cur_s]!=cur_t:
+                return False
+        else:
+            if cur_t in reverse_set:
+                return False
+            reverse_set.add(cur_t)
+            mapping_dict[cur_s] = cur_t
+    return True
+
+'''
+    152. PROBLEM DESCRIPTION (https://leetcode.com/problems/ugly-number/)
+'''
+def isUgly(self, n: int) -> bool:
+    if n==0:
+        return False
+    cur_prime_list = [2,3,5]
+    for cur_prime in cur_prime_list:
+        while n%cur_prime == 0:
+            n //= cur_prime
+    return n == 1
+
+'''
+    153. PROBLEM DESCRIPTION (https://leetcode.com/problems/restore-ip-addresses/)
+'''
+def restoreIpAddresses(self, s: str) -> list[str]:
+    n, self.result, self.parts = len(s), [], []
+    def helper(current_index):
+        num_parts = len(self.parts)
+        if num_parts == 4:
+            if n > current_index:
+                return
+            self.result.append(".".join(self.parts))
+            return
+        cur_num =0
+        for iter_len in range(3):
+            if current_index+iter_len>=n:
+                return
+            cur_num = cur_num*10 + int(s[current_index+iter_len])
+            if cur_num>=0 and cur_num<=255:
+                self.parts.append(s[current_index:current_index+iter_len+1])
+                helper(current_index+iter_len+1)
+                self.parts.pop()
+            if iter_len == 0 and cur_num==0:
+                return
+    
+    helper(0)
+    return self.result
+
+'''
+    154. PROBLEM DESCRIPTION (https://leetcode.com/problems/triangle/)
+'''
+def minimumTotal(self, triangle: list[list[int]]) -> int:
+    triangle_size, dp_prev = len(triangle), triangle[-1]
+    for row_offset in range(1, triangle_size):
+        dp_cur = [0]*(triangle_size-row_offset)
+        for i in range(triangle_size-row_offset):
+            dp_cur[i] = triangle[triangle_size-row_offset-1][i] + min(dp_prev[i], dp_prev[i+1])
+        dp_prev = dp_cur
+    return dp_prev[0]
+
+'''
+    155. PROBLEM DESCRIPTION (https://leetcode.com/problems/binary-tree-paths/)
+'''
+def binaryTreePaths(self, root: TreeNode | None) -> list[str]:
+    self.result = []
+    def helper(root, cur_str):
+        if not root:
+            return
+        cur_str_val= str(root.val)
+        cur_str += cur_str_val
+        if not root.left and not root.right:
+            self.result.append(cur_str)
+            return
+        cur_str+="->"
+        helper(root.left, cur_str)
+        helper(root.right, cur_str)
+    helper(root, "")
+    return self.result
+    
 def main():
     print("Entering Main")
     return 0
