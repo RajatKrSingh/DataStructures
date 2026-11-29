@@ -3715,6 +3715,229 @@ public void helper(TreeNode root, List<String> result, StringBuffer sb)
     sb.setLength(sb.length()-2-cur_str.length());
 }
 
+/*
+    156. PROBLEM DESCRIPTION (https://leetcode.com/problems/count-of-smaller-numbers-after-self/)
+*/
+public List<Integer> countSmaller(int[] nums) {
+    HashSet<Integer> hset = new HashSet<>();
+    for(int x: nums)
+        hset.add(x);
+    int sorted_int[] = new int[hset.size()], index=0;
+    for(int x:hset)
+        sorted_int[index++] = x;
+    Arrays.sort(sorted_int);
+    HashMap<Integer, Integer> rank_map = new HashMap<>();
+    for(int i=0;i<sorted_int.length;i++)
+        rank_map.put(sorted_int[i], i+1);
+    
+    int BIT[] = new int[sorted_int.length+1], result[] = new int[nums.length],current_rank;
+
+    for(int i=nums.length-1; i>=0; i--)
+    {
+        current_rank = rank_map.get(nums[i]);
+        result[i] = query(BIT, current_rank-1);
+        update(BIT, current_rank);
+    }
+    return Arrays.stream(result).boxed().toList();
+}
+
+public int query(int[] BIT, int i)
+{
+    int total = 0;
+    while(i>0)
+    {
+        total += BIT[i];
+        i -= i & -i;
+    }
+    return total;
+}
+
+public void update(int BIT[], int i)
+{
+    while(i<BIT.length)
+    {
+        BIT[i]++;
+        i += i & -i;
+    }
+}
+
+/*
+    157. PROBLEM DESCRIPTION (https://leetcode.com/problems/intersection-of-two-arrays/)
+*/
+public int[] intersection(int[] nums1, int[] nums2) {
+    HashSet<Integer> hset = new HashSet<>();
+    int result[] = new int[nums1.length], index=0;
+    for(int x: nums1)
+        hset.add(x);
+    for(int x: nums2)
+    {
+        if(hset.contains(x))
+        {
+            hset.remove(x);
+            result[index++]=x;
+        }
+    }
+    return Arrays.copyOf(result, index);
+}
+
+/*
+    158. PROBLEM DESCRIPTION (https://leetcode.com/problems/the-skyline-problem/)
+*/
+public List<List<Integer>> getSkyline(int[][] buildings) {
+    List<int[]> events = new ArrayList<>();
+    for (int[] b : buildings) {
+        events.add(new int[]{b[0], -b[2], b[1]}); // x_start, -height, dist_exist
+        events.add(new int[]{b[1], 0, 0});
+    }
+    events.sort((a, b) -> {
+        if (a[0] != b[0]) {
+            return Integer.compare(a[0], b[0]);
+        }
+        return Integer.compare(a[1], b[1]);
+    });
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(b[0], a[0]));
+    pq.offer(new int[]{0, Integer.MAX_VALUE});
+    List<List<Integer>> result = new ArrayList<>();
+    int prevMax = 0;
+    for (int[] event : events) {
+        int x = event[0];
+        if (event[1] < 0) {
+            pq.offer(new int[]{-event[1], event[2]});
+        }
+        while (pq.size() > 1 && pq.peek()[1] <= x) {
+            pq.poll();
+        }
+        int currMax = pq.peek()[0];
+        if (currMax != prevMax) {
+            result.add(Arrays.asList(x, currMax));
+            prevMax = currMax;
+        }
+    }
+    return result;
+}
+
+/*
+    159. PROBLEM DESCRIPTION (http://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)
+*/
+public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if(root==null)
+        return null;
+    if(root==p || root==q)
+        return root;
+    TreeNode left = lowestCommonAncestor(root.left, p, q), right = lowestCommonAncestor(root.right, p, q);
+    if(left!=null && right!=null)
+        return root;
+    if(left==null)
+        return right;
+    return left;
+}
+
+/*
+    160. PROBLEM DESCRIPTION (https://leetcode.com/problems/h-index/)
+*/
+public int hIndex(int[] citations) {
+    Arrays.sort(citations);
+    int n = citations.length, num_documents;
+    for(int i=0; i<n; i++)
+    {
+        num_documents = n-i;
+        if(num_documents<=citations[i])
+            return num_documents;
+    }
+    return 0;
+}
+
+/*
+    161. PROBLEM DESCRIPTION (https://leetcode.com/problems/sum-of-left-leaves/)
+*/
+public int sumOfLeftLeaves(TreeNode root) {
+    return helper(root.left , true) + helper(root.right, false);
+}
+public int helper(TreeNode root, boolean isleft)
+{
+    if(root==null)
+        return 0;
+    int total = 0;
+    if(root.left==null && root.right==null && isleft)
+        total += root.val;
+    return total + helper(root.left, true) + helper(root.right, false);
+}
+
+/*
+    162. PROBLEM DESCRIPTION (https://leetcode.com/problems/ransom-note/)
+*/
+public boolean canConstruct(String ransomNote, String magazine) {
+    HashMap<Character, Integer> hmap = new HashMap<>();
+    for(char c: magazine.toCharArray())
+        hmap.put(c, hmap.getOrDefault(c,0)+1);
+    for(char c: ransomNote.toCharArray())
+    {
+        if(hmap.getOrDefault(c,0) == 0)
+            return false;
+        hmap.put(c, hmap.get(c)-1);
+    }
+    return true;
+}
+
+/*
+    163. PROBLEM DESCRIPTION (https://leetcode.com/problems/reconstruct-itinerary/)
+*/
+public List<String> findItinerary(List<List<String>> tickets) {
+    HashMap<String, PriorityQueue<String>> hmap = new HashMap<>();
+    for(List<String> ticket: tickets)
+    {
+        String src = ticket.get(0), dest = ticket.get(1);
+        if(!hmap.containsKey(src))
+            hmap.put(src, new PriorityQueue<>((a,b)->a.compareTo(b)));
+        hmap.get(src).offer(dest);
+    }
+    LinkedList<String> result = new LinkedList<>();
+    helper("JFK", hmap, result);
+    return result;
+}
+
+public void helper(String src, HashMap<String, PriorityQueue<String>> hmap, List<String> result)
+{
+    PriorityQueue<String> pq = hmap.getOrDefault(src, new PriorityQueue<>());
+    while(pq.size()>0)
+    {
+        String popped_airport = pq.poll();
+        helper(popped_airport, hmap, result);
+    }
+    result.addFirst(src);
+}
+
+/*
+    164. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-number-of-refueling-stops/)
+*/
+public int minRefuelStops(int target, int startFuel, int[][] stations) {
+    PriorityQueue<Integer> pq = new PriorityQueue<>();
+    int num_refuels=0, current_x=0, currentFuel = startFuel;
+    for(int[] station: stations)
+    {
+        currentFuel -= (station[0]-current_x);
+        while(!pq.isEmpty() && currentFuel<0)
+        {
+            num_refuels++;
+            currentFuel -= pq.poll();
+        }
+        if(currentFuel<0)
+            return -1;
+        pq.offer(-station[1]);
+        current_x = station[0];
+    }
+    while(!pq.isEmpty() && currentFuel<(target-current_x))
+    {
+        num_refuels++;
+        currentFuel -= pq.poll();
+    }
+    return (currentFuel>=target-current_x)?num_refuels:-1;
+}
+
+/*
+    165. PROBLEM DESCRIPTION (https://leetcode.com/problems/largest-rectangle-in-histogram/)
+*/
+
 public static void main(String args[])
 {
     Scanner in = new Scanner(System.in);

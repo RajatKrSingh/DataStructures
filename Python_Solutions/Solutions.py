@@ -2779,6 +2779,198 @@ def binaryTreePaths(self, root: TreeNode | None) -> list[str]:
         helper(root.right, cur_str)
     helper(root, "")
     return self.result
+
+'''
+    156. PROBLEM DESCRIPTION (https://leetcode.com/problems/count-of-smaller-numbers-after-self/)
+'''
+def countSmaller(self, nums: list[int]) -> list[int]:
+    n = len(nums)
+    self.index_arr, self.result = [idx for idx in range(n)] , [0]*n
+    
+    def update_counts(left, right, mid):
+        left_ptr, right_ptr = left, mid+1
+        sorted_index_list = []
+        while left_ptr<=mid and right_ptr<=right:
+            cur_left, cur_right = nums[self.index_arr[left_ptr]], nums[self.index_arr[right_ptr]]
+            if cur_left<=cur_right:
+                self.result[self.index_arr[left_ptr]]+=(right_ptr-mid-1)
+                sorted_index_list.append(self.index_arr[left_ptr])
+                left_ptr+=1
+            else:
+                sorted_index_list.append(self.index_arr[right_ptr])
+                right_ptr+=1
+        while left_ptr<=mid:
+            self.result[self.index_arr[left_ptr]]+=(right_ptr-mid-1)
+            sorted_index_list.append(self.index_arr[left_ptr])
+            left_ptr+=1
+        while right_ptr<=right:
+            sorted_index_list.append(self.index_arr[right_ptr])
+            right_ptr+=1
+        self.index_arr[left: right+1] = sorted_index_list 
+
+    def divide_conquer_helper(left, right):
+        if left>=right:
+            return
+        mid = (left+right)//2
+        divide_conquer_helper(left, mid)
+        divide_conquer_helper(mid+1, right)
+        update_counts(left, right, mid)
+    
+    divide_conquer_helper(0, n-1)
+    return self.result
+
+'''
+    157. PROBLEM DESCRIPTION (https://leetcode.com/problems/intersection-of-two-arrays/)
+'''
+def intersection(self, nums1: list[int], nums2: list[int]) -> list[int]:
+    set1, result = set(nums1), []
+    for x in nums2:
+        if x in set1:
+            set1.remove(x)
+            result.append(x)
+    return result
+
+'''
+    158. PROBLEM DESCRIPTION (https://leetcode.com/problems/the-skyline-problem/)
+'''
+def getSkyline(self, buildings: list[list[int]]) -> list[list[int]]:
+    n = len(buildings)
+
+    def mergeskylines(leftskyline, rightskyline):
+        current_height, left_idx, right_idx, final_result, leftprevheight, rightprevheight = -1, 0, 0, [], 0, 0
+        while left_idx < len(leftskyline) and right_idx < len(rightskyline):
+            cur_left_building, cur_right_building = leftskyline[left_idx], rightskyline[right_idx]
+            x_index = None
+            if cur_left_building[0]<cur_right_building[0]:
+                leftprevheight = cur_left_building[1]
+                x_index = cur_left_building[0]
+                left_idx+=1
+            elif cur_right_building[0]<cur_left_building[0]:
+                rightprevheight = cur_right_building[1]
+                x_index = cur_right_building[0]
+                right_idx+=1
+            else:
+                leftprevheight, rightprevheight = cur_left_building[1], cur_right_building[1]
+                x_index = cur_left_building[0]
+                left_idx+=1
+                right_idx+=1
+            
+            new_height = max(leftprevheight, rightprevheight)
+            
+            if new_height != current_height:
+                final_result.append([x_index, new_height])
+                current_height = new_height
+        
+        while left_idx < len(leftskyline):
+            if current_height!=leftskyline[left_idx][1]:
+                current_height=leftskyline[left_idx][1]
+                final_result.append([leftskyline[left_idx][0], current_height])
+            left_idx+=1
+        while right_idx < len(rightskyline):
+            if current_height!=rightskyline[right_idx][1]:
+                current_height = rightskyline[right_idx][1]
+                final_result.append([rightskyline[right_idx][0], current_height])
+            right_idx+=1
+        return final_result
+
+    def mergehelper(left, right):
+        if left>right:
+            return []
+        if left == right:
+            return [[buildings[left][0], buildings[left][2]], [buildings[left][1], 0]]
+        mid = (left+right)//2
+        leftskyline = mergehelper(left, mid)
+        rightskyline = mergehelper(mid+1, right)
+        return mergeskylines(leftskyline, rightskyline)
+
+    return mergehelper(0, n-1)
+
+'''
+    159. PROBLEM DESCRIPTION (http://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)
+'''
+def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+    if not root or root==p or root==q:
+        return root
+    left, right = self.lowestCommonAncestor(root.left, p, q), self.lowestCommonAncestor(root.right, p, q)
+    if left and right:
+        return root
+    return left if left else right
+
+'''
+    160. PROBLEM DESCRIPTION (https://leetcode.com/problems/h-index/)
+'''
+def hIndex(self, citations: list[int]) -> int:
+    citations.sort()
+    n = len(citations)
+    for idx in range(n):
+        cur_documents = n-idx
+        if cur_documents<=citations[idx]:
+            return cur_documents
+    return 0
+
+'''
+    161. PROBLEM DESCRIPTION (https://leetcode.com/problems/sum-of-left-leaves/)
+'''
+def sumOfLeftLeaves(self, root: TreeNode | None) -> int:
+    if not root:
+        return 0
+    total = 0
+    if root.left and not root.left.left and not root.left.right:
+        total+=root.left.val
+    return total + self.sumOfLeftLeaves(root.left) + self.sumOfLeftLeaves(root.right)
+
+'''
+    162. PROBLEM DESCRIPTION (https://leetcode.com/problems/ransom-note/)
+'''
+def canConstruct(self, ransomNote: str, magazine: str) -> bool:
+    magazine_map = defaultdict(int)
+    for c in magazine:
+        magazine_map[c] += 1
+    for c in ransomNote:
+        if magazine_map[c]==0:
+            return False
+        magazine_map[c]-=1
+    return True
+
+'''
+    163. PROBLEM DESCRIPTION (https://leetcode.com/problems/reconstruct-itinerary/)
+'''
+def findItinerary(self, tickets: list[list[str]]) -> list[str]:
+    self.flight_map, sorted_tickets, self.result = defaultdict(list), tickets.sort(), []
+    for ticket in tickets[::-1]:
+        self.flight_map[ticket[0]].append(ticket[1])
+    
+    def visit_helper(src):
+        cur_dest_list = self.flight_map[src]
+        while cur_dest_list:
+            visit_helper(cur_dest_list.pop())
+        self.result.append(src)
+
+    visit_helper("JFK")
+    return self.result[::-1]
+
+'''
+    164. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-number-of-refueling-stops/)
+'''
+def minRefuelStops(self, target: int, startFuel: int, stations: list[list[int]]) -> int:
+    current_fuel, current_x, fuel_heap, num_refuel = startFuel, 0, [], 0
+    for station in stations:
+        current_fuel -= (station[0]-current_x)
+        while fuel_heap and current_fuel<0:
+            num_refuel+=1
+            current_fuel -= heapq.heappop(fuel_heap)
+        if current_fuel<0:
+            return -1
+        current_x = station[0]
+        heapq.heappush(fuel_heap, -station[1])
+    while fuel_heap and current_fuel< target-current_x:
+        num_refuel += 1
+        current_fuel -= heapq.heappop(fuel_heap)
+    return num_refuel if current_fuel >= target-current_x else -1
+
+'''
+    165. PROBLEM DESCRIPTION (https://leetcode.com/problems/largest-rectangle-in-histogram/)
+'''
     
 def main():
     print("Entering Main")
