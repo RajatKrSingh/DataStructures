@@ -1,9 +1,10 @@
 ## START OF CLASS OBJECTS
-from collections import deque
+from collections import deque, Counter
 from collections import defaultdict
 import re
 import heapq
 import math
+from string import ascii_lowercase
 
 class ListNode:
     def __init__(self, val=0, next=None):
@@ -2971,7 +2972,473 @@ def minRefuelStops(self, target: int, startFuel: int, stations: list[list[int]])
 '''
     165. PROBLEM DESCRIPTION (https://leetcode.com/problems/largest-rectangle-in-histogram/)
 '''
+def largestRectangleArea(self, heights: list[int]) -> int:
+    stck, result, n = [], 0, len(heights)
+    for idx in range(n+1):
+        cur_height = heights[idx] if idx<n else 0
+        while stck and cur_height<=heights[stck[-1]]:
+            popped_idx = stck.pop()
+            x_length = idx - (stck[-1]+1 if stck else 0)
+            result = max(result, x_length*heights[popped_idx])
+        stck.append(idx)
+    return result
+
+'''
+    166. PROBLEM DESCRIPTION (https://leetcode.com/problems/count-complete-tree-nodes/)
+'''
+def countNodes(self, root: TreeNode | None) -> int:
+
+    def heighthelper(root):
+        if not root:
+            return 0
+        return 1+heighthelper(root.left)
+
+    if not root:
+        return 0
+    leftheight, rightheight = heighthelper(root.left), heighthelper(root.right)
+    if leftheight==rightheight:
+        return 2**leftheight + self.countNodes(root.right)
+    else:
+        return 2**rightheight + self.countNodes(root.left)
+
+'''
+    167. PROBLEM DESCRIPTION (https://leetcode.com/problems/sliding-window-maximum/)
+'''
+def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+    n, q, result = len(nums), deque(), []
+    for i in range(n):
+        cutoff_index, cur_num = i-k, nums[i]
+        if q and cutoff_index>=q[0]:
+            q.popleft()
+        while q and nums[q[-1]]<=cur_num:
+            q.pop()
+        q.append(i)
+        if i-k+1 < 0:
+            continue
+        result.append(nums[q[0]])
+    return result
+
+'''
+    168. PROBLEM DESCRIPTION (https://leetcode.com/problems/summary-ranges/)
+'''
+def summaryRanges(self, nums: list[int]) -> list[str]:
+    n, idx, result = len(nums), 0, []
+    while idx < n:
+        start_idx, end_idx = idx, idx+1
+        cur_str = str(nums[start_idx])
+        while end_idx < n and nums[end_idx]==nums[end_idx-1]+1:
+            end_idx+=1
+        if start_idx < end_idx-1:
+            cur_str += "->"+str(nums[end_idx-1])
+        result.append(cur_str)
+        idx = end_idx
+    return result
+
+'''
+    169. PROBLEM DESCRIPTION (https://leetcode.com/problems/first-missing-positive/)
+'''
+def firstMissingPositive(self, nums: list[int]) -> int:
+    idx, n = 0, len(nums)
+    while idx<n:
+        correct_placement_idx = nums[idx]-1
+        if 0<=correct_placement_idx<n and nums[idx]!=nums[correct_placement_idx]:
+            nums[idx], nums[correct_placement_idx] = nums[correct_placement_idx], nums[idx]
+        else:
+            idx+=1
+    for idx, num in enumerate(nums):
+        if num != idx+1:
+            return idx+1
+    return n+1
+
+'''
+    170. PROBLEM DESCRIPTION (https://leetcode.com/problems/binary-tree-maximum-path-sum/)
+'''
+def maxPathSum(self, root: TreeNode | None) -> int:
+    self.max_path = root.val
     
+    def helper(root):
+        if not root:
+            return 0
+        left_max_path, right_max_path = max(0, helper(root.left)), max(0, helper(root.right))
+        self.max_path = max(self.max_path, left_max_path+right_max_path+root.val)
+        return max(root.val, root.val+max(left_max_path, right_max_path))
+    
+    helper(root)
+    return self.max_path
+    
+'''
+    171. PROBLEM DESCRIPTION (https://leetcode.com/problems/decode-string/)
+'''
+def decodeString(self, s: str) -> str:
+    value_stck, string_stck, cur_num, cur_str = len(s), [], [], 0, ""
+    for c in s:
+        if '0'<=c<='9':
+            cur_num = cur_num*10 +int(c)
+        elif 'a'<=c<='z':
+            cur_str += c
+        elif c == '[':
+            value_stck.append(cur_num)
+            cur_num = 0
+            string_stck.append(cur_str)
+            cur_str=""
+        else:
+            repeat_count = value_stck.pop()
+            prev_string = string_stck.pop()
+            for i in range(repeat_count):
+                prev_string += cur_str
+            cur_str = prev_string
+    return cur_str
+
+'''
+    172. PROBLEM DESCRIPTION (https://leetcode.com/problems/missing-number/)
+'''
+def missingNumber(self, nums: list[int]) -> int:
+    n = len(nums)
+    abs_sum, cur_sum = n*(n+1)//2, sum(nums)
+    return abs_sum - cur_sum 
+
+'''
+    173. PROBLEM DESCRIPTION (https://leetcode.com/problems/kth-smallest-element-in-a-bst/)
+'''
+def kthSmallest(self, root: TreeNode | None, k: int) -> int:
+    stck = []
+    while stck or root:
+        while root:
+            stck.append(root)
+            root=root.left
+        popped_node = stck.pop()
+        k-=1
+        if k == 0:
+            return popped_node.val
+        root = popped_node.right
+    return -1
+
+'''
+    174. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-increasing-subsequence/)
+'''
+def lengthOfLIS(self, nums: list[int]) -> int:
+    stck = []
+
+    def binarysearch_helper(num):
+        lb, ub = 0, len(stck)
+        while lb<ub:
+            mid = (lb+ub)//2
+            if stck[mid]<num:
+                lb = mid+1
+            else:
+                ub = mid
+        return lb
+    
+    for x in nums:
+        insert_index = binarysearch_helper(x)
+        if insert_index == len(stck):
+            stck.append(x)
+        else:
+            stck[insert_index]=x
+    return len(stck)
+
+'''
+    175. PROBLEM DESCRIPTION (https://leetcode.com/problems/coin-change/)
+'''
+def coinChange(self, coins: list[int], amount: int) -> int:
+    dp = [amount+1]*(amount+1)
+    dp[0] = 0
+    for i in range(1, amount+1):
+        for c in coins:
+            index = i-c
+            if index<0:
+                continue
+            dp[i] = min(dp[i], dp[index]+1)
+    return -1 if dp[amount]==(amount+1) else dp[amount]
+
+'''
+    176. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-distance-between-bst-nodes/)
+'''
+def minDiffInBST(self, root: TreeNode | None) -> int:
+    stck, prev_node, result = [], None, None
+    while stck or root:
+        while root:
+            stck.append(root)
+            root=root.left
+        popped_ele = stck.pop()
+        if prev_node:
+            cur_diff = popped_ele.val -  prev_node.val
+            if not result or cur_diff<result:
+                result = cur_diff
+        prev_node = popped_ele
+        root = popped_ele.right
+    return result
+
+'''
+    177. PROBLEM DESCRIPTION (https://leetcode.com/problems/spiral-matrix/)
+'''
+def spiralOrder(self, matrix: list[list[int]]) -> list[int]:
+    m, n, step_count, result = len(matrix), len(matrix[0]), 0, []
+    while len(result)<m*n:
+        for col_idx in range(step_count, n-step_count):
+            result.append(matrix[step_count][col_idx])
+        for row_idx in range(step_count+1, m-step_count):
+            result.append(matrix[row_idx][n-step_count-1])
+        if step_count != m-1-step_count:
+            for col_idx in range(n-step_count-2, step_count-1, -1):
+                result.append(matrix[m-1-step_count][col_idx])
+        if step_count != n-step_count-1:
+            for row_idx in range(m-2-step_count, step_count, -1):
+                result.append(matrix[row_idx][step_count])
+        step_count+=1
+    return result
+
+'''
+    178. PROBLEM DESCRIPTION (https://leetcode.com/problems/word-ladder/)
+'''
+def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:
+    q, wordset, max_len = deque([(beginWord, 1)]), set(wordList), len(wordList)
+    
+    def append_candidates_to_list(popped_word, seq_len, q, wordset):
+        char_iter, word_len = 'a', len(popped_word)
+        for str_idx in range(word_len):
+            for char_iter in ascii_lowercase:
+                new_candidate_str = popped_word[:str_idx]+char_iter+popped_word[str_idx+1:]
+                if new_candidate_str in wordset:
+                    wordset.remove(new_candidate_str)
+                    q.append((new_candidate_str, seq_len))
+    
+    while q:
+        popped_word, popped_seq_len = q.popleft()
+        if popped_word == endWord:
+            return popped_seq_len
+        append_candidates_to_list(popped_word, popped_seq_len+1, q, wordset)
+    return 0
+
+'''
+    179. PROBLEM DESCRIPTION (https://leetcode.com/problems/contains-duplicate-ii/)
+'''
+def containsNearbyDuplicate(self, nums: list[int], k: int) -> bool:
+    mydict = {}
+    for idx, x in enumerate(nums):
+        if x in mydict:
+            if idx - mydict[x]<=k:
+                return True
+        mydict[x] = idx
+    return False
+
+'''
+    180. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-consecutive-sequence/)
+'''
+def longestConsecutive(self, nums: list[int]) -> int:
+    if not nums:
+        return 0
+    myset, result = set(nums), 0
+    for x in myset:
+        if x-1 not in myset:
+            cur_len=0
+            while x in myset:
+                x+=1
+                cur_len+=1
+            result = max(result, cur_len)
+    return result
+
+'''
+    181. PROBLEM DESCRIPTION (https://leetcode.com/problems/regular-expression-matching/)
+'''
+def isMatch(self, s: str, p: str) -> bool:
+    s_len, p_len = len(s), len(p)
+    dp = [[False]*(p_len+1) for _ in range(s_len+1)]
+    dp[s_len][p_len] = True
+    for s_idx in range(s_len, -1, -1):
+        for p_idx in range(p_len-1, -1, -1):
+            is_match = False
+            if s_idx < s_len:
+                is_match = s[s_idx] == p[p_idx] or p[p_idx]=='.'
+            if p_idx+1<p_len and p[p_idx+1]=='*':
+                dp[s_idx][p_idx] =  (dp[s_idx][p_idx+2] if p_idx+2<=p_len else False) or (is_match and dp[s_idx+1][p_idx])
+            else:
+                dp[s_idx][p_idx] = is_match and dp[s_idx+1][p_idx+1]
+    return dp[0][0]
+
+'''
+    182. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-email-addresses/)
+'''
+def numUniqueEmails(self, emails: list[str]) -> int:
+    email_set = set()
+    for email in emails:
+        address_split = email.split("@")
+        local_end = address_split[0].find('+')
+        if local_end!=-1:
+            address_split[0] = address_split[0][:local_end]
+        address_split[0] = re.sub(r"\.", "", address_split[0])
+        reconstructed_email_id = "@".join(address_split)
+        email_set.add(reconstructed_email_id)
+    return len(email_set)
+
+'''
+    183. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-window-substring/)
+'''
+def minWindow(self, s: str, t: str) -> str:
+    s_len, idx_q, map_t, map_s = len(s), deque(), defaultdict(int), defaultdict(int)
+    result_idx, result, start_idx, end_idx = [-1,-1], s_len+1, 0, 0
+    for c in t:
+        map_t[c]+=1
+    count_total = len(map_t)
+    while end_idx<s_len:
+        cur_c = s[end_idx]
+        if cur_c in map_t:
+            map_s[cur_c]+=1
+            idx_q.append(end_idx)
+            if map_s[cur_c]==map_t[cur_c]:
+                count_total-=1
+        if count_total==0:
+            while count_total==0:
+                if result>end_idx-idx_q[0]+1:
+                    result = end_idx-idx_q[0]+1
+                    result_idx = [idx_q[0], end_idx]
+                map_s[s[idx_q[0]]]-=1
+                if map_s[s[idx_q[0]]]==map_t[s[idx_q[0]]]-1:
+                    count_total+=1
+                idx_q.popleft()
+        end_idx+=1
+    return s[result_idx[0]:result_idx[1]+1] if result !=s_len+1 else ""
+
+'''
+    184. PROBLEM DESCRIPTION (https://leetcode.com/problems/power-of-three/)
+'''
+def isPowerOfThree(self, n: int) -> bool:
+    if n==0:
+        return False
+    if n==1:
+        return True
+    return n%3==0 and self.isPowerOfThree(n//3)
+
+'''
+    185. PROBLEM DESCRIPTION (https://leetcode.com/problems/top-k-frequent-elements/)
+'''
+def topKFrequent(self, nums: list[int], k: int) -> list[int]:
+    freq_map, result, result_idx, n = Counter(nums), [], 0, len(nums)
+    count_buckets = [[] for _ in range(n)]
+    for x in freq_map.keys():
+        count_buckets[freq_map[x]-1].append(x)
+    for bucket_idx in range(n-1, -1, -1):
+        cur_bucket = count_buckets[bucket_idx]
+        for cur_num in cur_bucket:
+            result.append(cur_num)
+            result_idx+=1
+            if result_idx==k:
+                return result
+    return result
+
+def topKFrequent(self, nums: list[int], k: int) -> list[int]:
+    freq_map, n = Counter(nums), len(nums)
+    freq_keys_list = list(freq_map.keys())
+
+    def partitionhelper(left, right, freq_keys_list):
+        pivot_idx, pivot_freq = left, freq_map[freq_keys_list[left]]
+        left += 1
+        while left<=right:
+            if pivot_freq<=freq_map[freq_keys_list[left]]:
+                left += 1
+            elif pivot_freq>freq_map[freq_keys_list[right]]:
+                right -=1
+            else:
+                freq_keys_list[left], freq_keys_list[right] = freq_keys_list[right], freq_keys_list[left]
+                left, right = left+1, right-1
+        freq_keys_list[right], freq_keys_list[pivot_idx] = freq_keys_list[pivot_idx], freq_keys_list[right]
+        return right
+
+    left, right = 0, len(freq_keys_list)-1
+    while left<right:
+        cur_partition = partitionhelper(left, right, freq_keys_list)
+        if cur_partition < k:
+            left = cur_partition+1
+        else:
+            right = cur_partition-1
+    return freq_keys_list[:k]
+
+'''
+    186. PROBLEM DESCRIPTION (https://leetcode.com/problems/next-permutation/)
+'''
+def nextPermutation(self, nums: list[int]) -> None:
+    """
+    Do not return anything, modify nums in-place instead.
+    """
+    n = len(nums)
+    index = n-2
+    while index>-1:
+        if nums[index]<nums[index+1]:
+            break
+        index-=1
+    if index == -1:
+        nums.sort()
+        return
+    index_right = index+1
+    while index_right<n and nums[index_right]>nums[index]:
+        index_right +=1
+    index_right -= 1
+    nums[index] , nums[index_right] = nums[index_right], nums[index]
+    nums[index+1:] = sorted(nums[index+1:])
+
+'''
+    187. PROBLEM DESCRIPTION (https://leetcode.com/problems/search-in-rotated-sorted-array/)
+'''
+def search(self, nums: list[int], target: int) -> int:
+    n = len(nums)
+    lb, ub = 0, n-1
+    while lb < ub:
+        mid = (lb+ub)//2
+        if nums[mid] < nums[ub]:
+            ub = mid
+        else:
+            lb = mid+1
+    start_index, end_index = lb, lb+n-1
+    while start_index < end_index:
+        mid = (start_index+end_index)//2
+        if nums[mid%n] < target:
+            start_index = mid+1
+        else:
+            end_index = mid
+    return start_index%n if nums[start_index%n]==target else -1
+
+'''
+    188. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-paths-ii/)
+'''
+def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
+    m, n = len(obstacleGrid), len(obstacleGrid[0])
+    if obstacleGrid[0][0]==1:
+        return 0
+    dp = [1]+[0]*(n-1)
+    for row_idx in range(0, m):
+        dp[0] = 0 if obstacleGrid[row_idx][0]==1 else dp[0]
+        for col_idx in range(1, n):
+            dp[col_idx] = (dp[col_idx]+dp[col_idx-1] if obstacleGrid[row_idx][col_idx]==0 else 0)
+    return dp[n-1]
+
+'''
+    189. PROBLEM DESCRIPTION (https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/)
+'''
+def zigzagLevelOrder(self, root: TreeNode | None) -> list[list[int]]:
+    myq, result, islefttoright = deque(), [], 1
+    if not root:
+        return result
+    myq.append(root)
+    while myq:
+        num_nodes = len(myq)
+        result_line = []
+        for _ in range(num_nodes):
+            popped_ele = myq.popleft()
+            result_line.append(popped_ele.val)
+            if popped_ele.left:
+                myq.append(popped_ele.left)
+            if popped_ele.right:
+                myq.append(popped_ele.right)
+        if not islefttoright:
+            result_line.reverse()
+        result.append(result_line)
+        islefttoright = 1 - islefttoright
+    return result
+
+'''
+    190. PROBLEM DESCRIPTION (https://leetcode.com/problems/island-perimeter/)
+'''
+     
 def main():
     print("Entering Main")
     return 0
