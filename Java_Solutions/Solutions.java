@@ -4595,6 +4595,292 @@ public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
 /*
     190. PROBLEM DESCRIPTION (https://leetcode.com/problems/island-perimeter/)
 */
+public int islandPerimeter(int[][] grid) {
+    int num_lines=0, m=grid.length, n=grid[0].length;
+    for(int row_idx=0; row_idx<m; row_idx++)
+    {
+        for(int col_idx=0; col_idx<n; col_idx++)
+        {
+            if(grid[row_idx][col_idx]==1)
+            {
+                num_lines+=4;
+                if(row_idx>0 && grid[row_idx-1][col_idx]==1)
+                    num_lines-=2;
+                if(col_idx>0 && grid[row_idx][col_idx-1]==1)
+                    num_lines-=2;
+            }
+        }
+    }
+    return num_lines;
+}
+
+/*
+    191. PROBLEM DESCRIPTION (https://leetcode.com/problems/word-break/)
+*/
+public boolean wordBreak(String s, List<String> wordDict) {
+    boolean[] dp = new boolean[s.length()];
+    for (int i = 0; i < s.length(); i++) {
+        for (String word : wordDict) {
+            if (i < word.length() - 1) {
+                continue;
+            }
+
+            if (i == word.length() - 1 || dp[i - word.length()]) 
+            {
+                if (s.substring(i - word.length() + 1, i + 1).equals(word)) 
+                {
+                    dp[i] = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    return dp[s.length() - 1];
+}
+
+/*
+    192. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
+*/
+public int findMin(int[] nums) {
+    int lb=0, ub=nums.length-1, mid;
+    while(lb<ub)
+    {
+        mid = (lb+ub)/2;
+        if(nums[mid]<nums[ub])
+            ub = mid;
+        else
+            lb = mid+1;
+    }
+    return nums[lb];
+}
+
+/*
+    193. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-size-subarray-sum/)
+*/
+public int minSubArrayLen(int target, int[] nums) {
+    int start_idx = 0, sliding_sum = 0, n = nums.length;
+    int result = n+1;
+    for(int i=0; i<n; i++)
+    {
+        sliding_sum+=nums[i];
+        while(sliding_sum>=target)
+        {
+            result = Math.min(result, i-start_idx+1);
+            sliding_sum -= nums[start_idx++];
+        }
+    }
+    return result==n+1?0:result;
+}
+
+/*
+    194. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-k-pairs-with-smallest-sums/)
+*/
+public List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a,b)->(Integer.compare(a[0], b[0])));
+    int len2 = nums2.length, len1 = nums1.length;
+    List<List<Integer>> result = new ArrayList<>();
+    for(int i=0; i<Math.min(len1, k); i++)
+        pq.offer(new int[]{nums1[i]+nums2[0], i, 0});
+    for(int i=0; i<k; i++)
+    {
+        int popped_ele[] = pq.poll();
+        result.add(Arrays.asList(nums1[popped_ele[1]], nums2[popped_ele[2]]));
+        if(popped_ele[2]+1<len2)
+            pq.offer(new int[]{nums1[popped_ele[1]]+nums2[popped_ele[2]+1], popped_ele[1], popped_ele[2]+1});
+    }
+    return result;
+}
+
+/*
+    195. PROBLEM DESCRIPTION (https://leetcode.com/problems/max-area-of-island/)
+*/
+public int maxAreaOfIsland(int[][] grid) {
+    int m=grid.length, n=grid[0].length, result = 0, dir[][] = {{1,0}, {0,1}, {-1, 0}, {0,-1}};
+    for(int i=0; i<m; i++)
+    {
+        for(int j=0; j<n; j++)
+        {
+            if(grid[i][j]==1)
+                result = Math.max(result, helper(grid, i, j, m, n, dir));
+        }
+    }
+    return result;
+}
+public int helper(int grid[][], int row, int col, int m, int n, int dir[][])
+{
+    int current_count = 0, new_row, new_col;
+    grid[row][col] = 0;
+    for(int d[]: dir)
+    {
+        new_row = row+d[0];
+        new_col = col+d[1];
+        if(new_row>-1 && new_col>-1 && new_row<m && new_col<n && grid[new_row][new_col]==1)
+            current_count += helper(grid, new_row, new_col, m, n, dir);
+    }
+    return current_count+1;
+}
+
+/*
+    196. PROBLEM DESCRIPTION (https://leetcode.com/problems/kth-largest-element-in-a-stream/)
+*/
+class KthLargest {
+    private final PriorityQueue<Integer> pq; 
+    private final int k;
+    public KthLargest(int k, int[] nums) {
+        this.k = k;
+        this.pq = new PriorityQueue<>();
+        for(int x: nums)
+            add(x);
+    }
+    
+    public int add(int val) {
+        this.pq.offer(val);
+        if(this.pq.size()>k)
+            this.pq.poll();
+        return this.pq.peek();
+    }
+}
+
+/*
+    197. PROBLEM DESCRIPTION (https://leetcode.com/problems/k-th-symbol-in-grammar/)
+*/
+public int kthGrammar(int n, int k) {
+    if (n==1)
+        return 0;
+    if(k%2==0)
+        return 1-kthGrammar(n-1, k/2);
+    return kthGrammar(n-1, (k+1)/2);
+}
+
+/*
+    198. PROBLEM DESCRIPTION (https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/)
+*/
+public int shipWithinDays(int[] weights, int days) {
+    int lb = weights[0], ub = 0, mid = 0, cur_weight, num_days_elapsed = 0;
+    for(int w: weights)
+    {
+        lb = Math.max(w, lb);
+        ub += w; 
+    }
+
+    while(lb<ub)
+    {
+        mid = (lb+ub)/2;
+        cur_weight = mid;
+        num_days_elapsed=0;
+        for(int w: weights)
+        {
+            if(cur_weight<w)
+            {
+                cur_weight = mid;
+                num_days_elapsed++;
+            }
+            cur_weight-=w;
+        }
+        if(num_days_elapsed+1>days)
+            lb = mid+1;
+        else
+            ub = mid;
+    }
+    return lb;
+}
+
+/*
+    199. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/)
+*/
+public int maxLevelSum(TreeNode root) {
+    Deque<TreeNode> dq= new ArrayDeque<>();
+    int cur_level = 1, level_size, max_sum=root.val, max_level=1;
+    dq.push(root);
+    while(!dq.isEmpty())
+    {
+        level_size = dq.size();
+        int cur_level_sum = 0;
+        for(int i=0; i<level_size; i++)
+        {
+            TreeNode popped_node = dq.pollFirst();
+            if(popped_node.left!=null)
+                dq.addLast(popped_node.left);
+            if(popped_node.right!=null)
+                dq.addLast(popped_node.right);
+            cur_level_sum += popped_node.val;
+        }
+        if(cur_level_sum>max_sum)
+        {
+            max_sum = cur_level_sum;
+            max_level = cur_level;
+        }
+        cur_level+=1;
+    }
+    return max_level;
+}
+
+/*
+    200. PROBLEM DESCRIPTION (https://leetcode.com/problems/shortest-unsorted-continuous-subarray/)
+*/
+public int findUnsortedSubarray(int[] nums) {
+    int left = 1, right = nums.length-1, n =nums.length, min_num_misplaced, max_num_misplaced;
+    while(left<=right && nums[left]>=nums[left-1])
+        left++;
+    if(left == right+1)
+        return 0;
+    right--;
+    while(right>=0 && nums[right]<=nums[right+1])
+        right--;
+    min_num_misplaced = nums[left];
+    for(int idx=left+1; idx<n;idx++)
+        min_num_misplaced = Math.min(min_num_misplaced, nums[idx]);
+    max_num_misplaced = nums[right];
+    for(int idx=right-1; idx>-1; idx--)
+        max_num_misplaced = Math.max(max_num_misplaced, nums[idx]);
+    while(left>0 && nums[left-1]>min_num_misplaced)
+        left--;
+    while(right<n-1 && nums[right+1]<max_num_misplaced)
+        right++;
+    return right-left+1;
+}
+
+/*
+    201. PROBLEM DESCRIPTION (https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/)
+*/
+public boolean canArrange(int[] arr, int k) {
+    int mod_bucket[]=new int[k];
+    for(int x: arr)
+    {
+        int mod_val = ((x%k)+k)%k;
+        mod_bucket[mod_val]++;
+    }
+    if(mod_bucket[0]%2!=0)
+        return false;
+    for(int idx=1; idx<(k+1)/2; idx++)
+        if(mod_bucket[idx]!=mod_bucket[k-idx])
+            return false;
+    if(k%2==0 && mod_bucket[k/2]%2!=0)
+        return false;
+    return true;
+}
+
+/*
+    202. PROBLEM DESCRIPTION (https://leetcode.com/problems/edit-distance/)
+*/
+public int minDistance(String word1, String word2) {
+    int word1_len=word1.length(), word2_len = word2.length();
+    int dp[][] = new int[word1_len+1][word2_len+1];
+    for(int i=1;i<=word2_len;i++)
+        dp[0][i] = i;
+    for(int i=1;i<=word1_len;i++)
+        dp[i][0] = i;
+    for(int word1_idx=1; word1_idx<=word1_len; word1_idx++)
+    {
+        for(int word2_idx=1; word2_idx<=word2_len; word2_idx++)
+        {
+            int substitute_cost = dp[word1_idx-1][word2_idx-1] + (word1.charAt(word1_idx-1)==word2.charAt(word2_idx-1)?0:1);
+            dp[word1_idx][word2_idx] = Math.min(substitute_cost, Math.min(dp[word1_idx-1][word2_idx], dp[word1_idx][word2_idx-1])+1);
+        }
+    }
+    return dp[word1_len][word2_len];
+}
 
 public static void main(String args[])
 {

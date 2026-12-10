@@ -3438,7 +3438,231 @@ def zigzagLevelOrder(self, root: TreeNode | None) -> list[list[int]]:
 '''
     190. PROBLEM DESCRIPTION (https://leetcode.com/problems/island-perimeter/)
 '''
-     
+def islandPerimeter(self, grid: list[list[int]]) -> int:
+    vertical_lines, horizontal_lines, m, n = 0, 0, len(grid), len(grid[0])
+    for row_idx in range(m):
+        for col_idx in range(n):
+            if grid[row_idx][col_idx]==1:
+                vertical_lines+=2
+                horizontal_lines+=2
+                if row_idx>0 and grid[row_idx-1][col_idx]==1:
+                    horizontal_lines-=2
+                if col_idx>0 and grid[row_idx][col_idx-1]==1:
+                    vertical_lines-=2
+    return horizontal_lines+vertical_lines
+
+'''
+    191. PROBLEM DESCRIPTION (https://leetcode.com/problems/word-break/)
+'''
+def wordBreak(self, s: str, wordDict: list[str]) -> bool:
+    class TrieNode:
+        def __init__(self):
+            self.isWord = False
+            self.children = {}
+
+        def add(self, word):
+            cur_node = self
+            for c in word:
+                if c not in cur_node.children:
+                    cur_node.children[c] = TrieNode()
+                cur_node = cur_node.children[c]
+            cur_node.isWord = True
+    
+    root, s_len = TrieNode(), len(s)
+    for word in wordDict:
+        root.add(word)
+    dp = [True] + [False]*s_len
+    for i in range(s_len):
+        if dp[i]:
+            cur_node = root
+            for j in range(i, s_len):
+                cur_c = s[j]
+                if cur_c not in cur_node.children:
+                    break
+                cur_node = cur_node.children[cur_c]
+                if cur_node.isWord:
+                    dp[j+1] = True
+    return dp[s_len]
+
+'''
+    192. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
+'''
+def findMin(self, nums: list[int]) -> int:
+    left, right = 0, len(nums)-1
+    while left<right:
+        mid = (left+right)//2
+        if nums[mid]<nums[right]:
+            right = mid
+        else:
+            left = mid+1
+    return nums[left]
+
+'''
+    193. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-size-subarray-sum/)
+'''
+def minSubArrayLen(self, target: int, nums: list[int]) -> int:
+    n, start_idx, sliding_sum = len(nums), 0, 0
+    result = n+1
+    for i in range(n):
+        sliding_sum += nums[i]
+        while sliding_sum >= target:
+            result = min(result, i-start_idx+1)
+            sliding_sum -= nums[start_idx]
+            start_idx+=1
+    return 0 if result==n+1 else result
+
+'''
+    194. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-k-pairs-with-smallest-sums/)
+'''
+def kSmallestPairs(self, nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:
+    len1, len2 = len(nums1), len(nums2)
+    myheap, result = [], []
+    for idx in range(min(k,len1)):
+        myheap.append((nums1[idx]+nums2[0], idx, 0))
+    heapq.heapify(myheap)
+    for _ in range(k):
+        _, popped_idx1, popped_idx2 = heapq.heappop(myheap)
+        result.append([nums1[popped_idx1], nums2[popped_idx2]])
+        if popped_idx2+1 < len2:
+            heapq.heappush(myheap, (nums1[popped_idx1]+nums2[popped_idx2+1], popped_idx1, popped_idx2+1))
+    return result
+
+'''
+    195. PROBLEM DESCRIPTION (https://leetcode.com/problems/max-area-of-island/)
+'''
+def maxAreaOfIsland(self, grid: list[list[int]]) -> int:
+    m, n, result, self.grid, directions = len(grid), len(grid[0]), 0, grid, [[0,1],[1,0],[-1,0],[0,-1]]
+    
+    def helper(row :int, col :int)->int:
+        current_count = 0
+        if row<0 or col<0 or row>=m or col>=n or self.grid[row][col]==0:
+            return current_count
+        self.grid[row][col]=0
+        for d in directions:
+            current_count += helper(row+d[0], col+d[1])
+        return current_count+1
+
+    for i in range(m):
+        for j in range(n):
+            result = max(result, helper(i, j))
+    return result
+
+'''
+    196. PROBLEM DESCRIPTION (https://leetcode.com/problems/kth-largest-element-in-a-stream/)
+'''
+def __init__(self, k: int, nums: list[int]):
+    self.myheap, self.k = [], k
+    for x in nums:
+        self.add(x)
+
+def add(self, val: int) -> int:
+    heapq.heappush(self.myheap, val)
+    if len(self.myheap)>self.k:
+        heapq.heappop(self.myheap)
+    return self.myheap[0]
+
+'''
+    197. PROBLEM DESCRIPTION (https://leetcode.com/problems/k-th-symbol-in-grammar/)
+'''
+def kthGrammar(self, n: int, k: int) -> int:
+    if n==1:
+        return 0
+    if k%2==0:
+        return 1-self.kthGrammar(n-1, k//2)
+    return self.kthGrammar(n-1, (k+1)//2)
+
+'''
+    198. PROBLEM DESCRIPTION (https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/)
+'''
+def shipWithinDays(self, weights: list[int], days: int) -> int:
+    lb, ub = max(weights), sum(weights)
+    def get_num_days(capacity: int)->int:
+        num_days_elapsed, cur_weight = 0, 0
+        for w in weights:
+            if w+cur_weight>capacity:
+                num_days_elapsed +=1
+                cur_weight = w
+            else:
+                cur_weight += w
+        return num_days_elapsed+1
+    
+    while lb<ub:
+        mid = (lb+ub)//2
+        if get_num_days(mid) <= days:
+            ub = mid
+        else:
+            lb = mid+1
+    return lb
+
+'''
+    199. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/)
+'''
+def maxLevelSum(self, root: TreeNode | None) -> int:
+    dq, max_sum, max_level, cur_level = deque([root]), root.val, 1, 1
+    while dq:
+        num_nodes_in_level, current_level_sum = len(dq), 0
+        for _ in range(num_nodes_in_level):
+            popped_node = dq.popleft()
+            current_level_sum += popped_node.val
+            if popped_node.left:
+                dq.append(popped_node.left)
+            if popped_node.right:
+                dq.append(popped_node.right)
+        if current_level_sum > max_sum:
+            max_sum = current_level_sum
+            max_level = cur_level
+        cur_level+=1
+    return max_level
+
+'''
+    200. PROBLEM DESCRIPTION (https://leetcode.com/problems/shortest-unsorted-continuous-subarray/)
+'''
+def findUnsortedSubarray(self, nums: list[int]) -> int:
+    min_misplaced_num, max_misplaced_num, n = None, None, len(nums)
+    for idx, x in enumerate(nums):
+        if idx>0 and nums[idx-1]>x:
+            if min_misplaced_num is None or min_misplaced_num>=x:
+                min_misplaced_num = x
+            if max_misplaced_num is None or max_misplaced_num<nums[idx-1]:
+                max_misplaced_num = nums[idx-1]
+    if min_misplaced_num is None:
+        return 0
+    placement_min_idx, placement_max_idx = 0 , n-1
+    while placement_min_idx<n and nums[placement_min_idx]<=min_misplaced_num :
+        placement_min_idx+=1
+    while placement_max_idx>=0 and nums[placement_max_idx]>=max_misplaced_num:
+        placement_max_idx-=1
+    return placement_max_idx - placement_min_idx + 1
+
+'''
+    201. PROBLEM DESCRIPTION (https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/)
+'''
+def canArrange(self, arr: list[int], k: int) -> bool:
+    modbucket = [0]*k
+    for x in arr:
+        modbucket[x%k]+=1
+    if modbucket[0]%2!=0:
+        return False
+    for i in range(1, (k+1)//2):
+        if modbucket[i]!= modbucket[k-i]:
+            return False
+    if k%2==0 and modbucket[k//2]%2!=0:
+        return False
+    return True
+
+'''
+    202. PROBLEM DESCRIPTION (https://leetcode.com/problems/edit-distance/)
+'''
+def minDistance(self, word1: str, word2: str) -> int:
+    word1_len, word2_len = len(word1), len(word2)
+    dp = [[idx]+[0]*(word2_len) for idx in range(word1_len+1)]
+    dp[0] = [i for i in range(word2_len+1)]
+    for word1_idx in range(1, word1_len+1):
+        for word2_idx in range(1, word2_len+1):
+            isMatch = 0 if word1[word1_idx-1] == word2[word2_idx-1] else 1
+            dp[word1_idx][word2_idx] = min(dp[word1_idx-1][word2_idx-1]+isMatch , min(dp[word1_idx][word2_idx-1], dp[word1_idx-1][word2_idx])+1)
+    return dp[word1_len][word2_len]
+
 def main():
     print("Entering Main")
     return 0
