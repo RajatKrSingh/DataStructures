@@ -3663,6 +3663,392 @@ def minDistance(self, word1: str, word2: str) -> int:
             dp[word1_idx][word2_idx] = min(dp[word1_idx-1][word2_idx-1]+isMatch , min(dp[word1_idx][word2_idx-1], dp[word1_idx-1][word2_idx])+1)
     return dp[word1_len][word2_len]
 
+'''
+    203. PROBLEM DESCRIPTION (https://leetcode.com/problems/path-sum-ii/)
+'''
+def pathSum(self, root: TreeNode | None, targetSum: int) -> list[list[int]]:
+    self.cur_path, self.result = [], []
+    def helper(root, targetSum):
+        if not root:
+            return
+        self.cur_path.append(root.val)
+        targetSum-=root.val
+        if not root.left and not root.right and targetSum==0:
+            self.result.append(self.cur_path[:])
+        helper(root.left, targetSum)
+        helper(root.right, targetSum)
+        self.cur_path.pop()
+    helper(root, targetSum)
+    return self.result
+
+'''
+    204. PROBLEM DESCRIPTION (https://leetcode.com/problems/partition-equal-subset-sum/)
+'''
+def canPartition(self, nums: list[int]) -> bool:
+        nums_sum, n = sum(nums), len(nums)
+        self.memo = [[None]*(nums_sum//2+1) for _ in range(n)]
+        
+        def helper(index, cur_sum):
+            # print(index, cur_sum)
+            if index>=n:
+                if cur_sum==0:
+                    return True
+                return False
+            if self.memo[index][cur_sum] is not None:
+                return self.memo[index][cur_sum]
+            if cur_sum >= nums[index]:
+                self.memo[index][cur_sum] = helper(index+1, cur_sum) or helper(index+1, cur_sum-nums[index])
+                return self.memo[index][cur_sum]
+            self.memo[index][cur_sum] = False
+            return False
+        
+        if nums_sum%2!=0:
+            return False
+        return helper(0, nums_sum//2)
+
+'''
+    205. PROBLEM DESCRIPTION (https://leetcode.com/problems/path-sum-iii/)
+'''
+def pathSum(self, root: TreeNode | None, targetSum: int) -> int:
+    self.map = defaultdict(int)
+    self.map[0]=1
+    
+    def helper(root, cur_sum):
+        if not root:
+            return 0
+        cur_sum += root.val
+        cur_paths = self.map[cur_sum-targetSum]
+        self.map[cur_sum]+=1
+        cur_paths += helper(root.left, cur_sum) + helper(root.right, cur_sum)
+        self.map[cur_sum]-=1
+        return cur_paths
+
+    return helper(root, 0) 
+
+'''
+    206. PROBLEM DESCRIPTION (https://leetcode.com/problems/palindromic-substrings/)
+'''
+def countSubstrings(self, s: str) -> int:
+    self.result, n = 0, len(s)
+    def expand_from_center(left, right):
+        while left>=0 and right<n:
+            if s[left]!=s[right]:
+                break
+            left-=1
+            right+=1
+            self.result+=1
+    for idx in range(n-1):
+        expand_from_center(idx, idx)
+        expand_from_center(idx, idx+1)
+    expand_from_center(n-1,n-1)
+    return self.result
+
+'''
+    207. PROBLEM DESCRIPTION (https://leetcode.com/problems/remove-boxes/)
+'''
+def removeBoxes(self, boxes: list[int]) -> int:
+    n = len(boxes)+1
+    self.memo = [[[None]*n for _ in range(n)] for _ in range(n)]
+    
+    def helper(left, right, k):
+        if left>right:
+            return 0
+        while right>left and boxes[right-1]==boxes[right]:
+            right-=1
+            k+=1
+        if self.memo[left][right][k] is not None:
+            return self.memo[left][right][k]
+        self.memo[left][right][k] = helper(left, right-1, 0) + (k+1)*(k+1)
+        for idx in range(left, right):
+            if boxes[idx]==boxes[right]:
+                self.memo[left][right][k] = max(self.memo[left][right][k], helper(left, idx, k+1)+ helper(idx+1, right-1, 0))
+        return self.memo[left][right][k]
+    
+    return helper(0, n-2, 0)
+
+'''
+    208. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-palindrome/)
+'''
+def longestPalindrome(self, s: str) -> int:
+    result, char_map, oddexists = 0, defaultdict(int), False
+    for c in s:
+        char_map[c]+=1
+    charkeyset = list(char_map.keys())
+    for k in charkeyset:
+        cur_count = char_map[k]
+        oddexists = oddexists or (cur_count%2==1)
+        result += (cur_count//2)*2
+    return result + (1 if oddexists else 0 )
+
+'''
+    209. PROBLEM DESCRIPTION (https://leetcode.com/problems/reverse-vowels-of-a-string/)
+'''
+def reverseVowels(self, s: str) -> str:
+    vowels, cArr, left, right = set("aeiouAEIOU"), [c for c in s], 0, len(s)-1
+    while left < right:
+        if cArr[left] not in vowels:
+            left+=1
+        elif cArr[right] not in vowels:
+            right-=1
+        else:
+            cArr[left], cArr[right] = cArr[right], cArr[left]
+            left, right = left+1, right-1
+    return "".join(cArr)
+
+'''
+    210. PROBLEM DESCRIPTION (https://leetcode.com/problems/spiral-matrix-ii/)
+'''
+def generateMatrix(self, n: int) -> list[list[int]]:
+    matrix, cur_num, spiral_depth = [[0]*n for _ in range(n)], 1, 0
+    while cur_num<=n*n:
+        for col_iter in range(spiral_depth, n-spiral_depth):
+            matrix[spiral_depth][col_iter] = cur_num
+            cur_num+=1
+        
+        for row_iter in range(spiral_depth+1, n-spiral_depth):
+            matrix[row_iter][n-spiral_depth-1] = cur_num
+            cur_num +=1
+        
+        for col_iter in range(n-spiral_depth-2, spiral_depth-1, -1):
+            matrix[n-spiral_depth-1][col_iter] = cur_num
+            cur_num += 1
+        
+        for row_iter in range(n-2-spiral_depth, spiral_depth, -1):
+            matrix[row_iter][spiral_depth] = cur_num
+            cur_num += 1
+        spiral_depth += 1
+    return matrix
+
+'''
+    211. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-binary-search-trees/)
+'''
+def numTrees(self, n: int) -> int:
+    dp = [1,1]+ [0]*(n-1)
+    for num_nodes in range(2, n+1):
+        for num_nodes_left in range(0, num_nodes):
+            dp[num_nodes] += (dp[num_nodes_left]*dp[num_nodes-num_nodes_left-1])
+    return dp[n]
+
+'''
+    212. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-harmonious-subsequence/)
+'''
+def findLHS(self, nums: list[int]) -> int:
+    num_dict, result = defaultdict(int), 0
+    for x in nums:
+        num_dict[x] +=1
+    keyset = list(num_dict.keys())
+    for key in keyset:
+        if key+1 in num_dict:
+            result = max(result, num_dict[key]+num_dict[key+1])
+    return result
+
+'''
+    213. PROBLEM DESCRIPTION (https://leetcode.com/problems/subtree-of-another-tree/)
+'''
+def isSubtree(self, root: TreeNode | None, subRoot: TreeNode | None) -> bool:
+        
+    def checkSubtree(root, subroot):
+        if not root and not subroot:
+            return True
+        if not root or not subroot:
+            return False
+        if root.val != subroot.val:
+            return False
+        return checkSubtree(root.left, subroot.left) and checkSubtree(root.right, subroot.right)
+    
+    if not root:
+        return False
+    return checkSubtree(root, subRoot) or self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)
+
+'''
+    214. PROBLEM DESCRIPTION (https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/)
+'''
+def findKthNumber(self, m: int, n: int, k: int) -> int:
+    left, right = 1, m*n
+    
+    def get_num_smaller_equal(cur_val):
+        result = 0
+        for m_val in range(m):
+            result += min(n, cur_val//(m_val+1))
+        return result
+    
+    while left<right:
+        mid = (left+right)//2
+        current_max_k = get_num_smaller_equal(mid)
+        if current_max_k >= k:
+            right = mid
+        else:
+            left = mid+1
+    return left
+
+'''
+    215. PROBLEM DESCRIPTION (https://leetcode.com/problems/frog-jump/)
+'''
+def canCross(self, stones: list[int]) -> bool:
+    n, stone_map = len(stones), { s:idx for idx, s in enumerate(stones)}
+    self.memo = [[None]*(n+1) for _ in range(n)]
+    
+    def helper(stone_idx, cur_jump_distance):
+        if stone_idx== n-1:
+            return True
+        if self.memo[stone_idx][cur_jump_distance] is not None:
+            return self.memo[stone_idx][cur_jump_distance]
+        isReached, next_pos = False, cur_jump_distance+stones[stone_idx]
+        if next_pos in stone_map:
+            for new_jump in range(cur_jump_distance-1, cur_jump_distance+2):
+                if new_jump<=0:
+                    continue
+                isReached = isReached or helper(stone_map[next_pos], new_jump)
+        self.memo[stone_idx][cur_jump_distance] = isReached
+        return isReached
+    
+    return helper(0, 1)
+
+'''
+    216. PROBLEM DESCRIPTION (https://leetcode.com/problems/set-mismatch/)
+'''
+def findErrorNums(self, nums: list[int]) -> list[int]:
+    myset, n, sum_list, missing_number = set(nums), len(nums), sum(nums), 0
+    for i in range(1, n+1):
+        if i not in myset:
+            missing_number = i
+            break
+    expected_sum = n * (n+1)//2
+    added_num = sum_list - expected_sum + missing_number
+    return [added_num, missing_number]
+
+'''
+    217. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-product-of-word-lengths/)
+'''
+def maxProduct(self, words: list[str]) -> int:
+    n, result = len(words), 0
+    set_map = [0]*n
+    for idx, w in enumerate(words):
+        hashcode = 0
+        for c in w:
+            hashcode |= (1<<(ord(c)- ord('a')))
+        set_map[idx] = hashcode
+    for idx1, w1 in enumerate(words):
+        cur_code1 = set_map[idx1]
+        for idx2, w2 in enumerate(words):
+            cur_code2 = set_map[idx2]
+            if (cur_code1 & cur_code2) == 0:
+                result = max(result, len(w1)* len(w2))
+    return result
+
+'''
+    218. PROBLEM DESCRIPTION (https://leetcode.com/problems/shortest-distance-to-a-character/)
+'''
+def shortestToChar(self, s: str, c: str) -> list[int]:
+    n, char_pos_list, list_idx = len(s), [], 0
+    result = [n]*n
+    for idx, c_iter in enumerate(s):
+        if c==c_iter:
+            char_pos_list.append(idx)
+
+    for idx, c_iter in enumerate(s):
+        if c==c_iter:
+            list_idx+=1
+            result[idx] = 0
+            continue
+        if list_idx<len(char_pos_list):
+            result[idx] = char_pos_list[list_idx]-idx
+        if list_idx>0:
+            result[idx] = min(result[idx], idx-char_pos_list[list_idx-1])
+
+    return result
+
+'''
+    219. PROBLEM DESCRIPTION (https://leetcode.com/problems/integer-break/)
+'''
+def integerBreak(self, n: int) -> int:
+    if n<=3:
+        return n-1
+    cur_prod = 1
+    while n>4:
+        cur_prod *= 3
+        n -= 3
+    return n * cur_prod
+
+'''
+    220. PROBLEM DESCRIPTION (https://leetcode.com/problems/degree-of-an-array/)
+'''
+def findShortestSubArray(self, nums: list[int]) -> int:
+    n, start_idx = len(nums), 0
+    arr_map, sliding_window_map, result = Counter(nums), defaultdict(int), n
+    arr_degree = max(arr_map.values())
+    for end_idx, cur_num in enumerate(nums):
+        sliding_window_map[cur_num]+=1
+        if sliding_window_map[cur_num]==arr_degree:
+            while nums[start_idx]!=cur_num:
+                sliding_window_map[nums[start_idx]]-=1
+                start_idx+=1
+            result = min(result, end_idx-start_idx+1)
+    return result
+
+'''
+    221. PROBLEM DESCRIPTION (https://leetcode.com/problems/open-the-lock/)
+'''
+def openLock(self, deadends: list[str], target: str) -> int:
+    bfs_q, visited_set, num_turns = deque(), set(deadends), 0
+    bfs_q.append("0000")
+    if "0000" in visited_set:
+        return -1
+    while bfs_q:
+        cur_level_size = len(bfs_q)
+        for _ in range(cur_level_size):
+            popped_str = bfs_q.popleft()
+            if popped_str == target:
+                return num_turns
+            char_arr = [c for c in popped_str]
+            for j in range(4):
+                prev_c = char_arr[j]
+                if prev_c == '9':
+                    char_arr[j] = '0'
+                else:
+                    char_arr[j] = chr(ord(prev_c)+1)
+                reconstructed_str = "".join(char_arr)
+                if reconstructed_str not in visited_set:
+                    visited_set.add(reconstructed_str)
+                    bfs_q.append(reconstructed_str)
+                
+                if prev_c == '0':
+                    char_arr[j] = '9'
+                else:
+                    char_arr[j] = chr(ord(prev_c)-1)
+                
+                reconstructed_str = "".join(char_arr)
+                if reconstructed_str not in visited_set:
+                    visited_set.add(reconstructed_str)
+                    bfs_q.append(reconstructed_str)
+                char_arr[j] = prev_c
+        num_turns+=1
+    return -1
+
+'''
+    222. PROBLEM DESCRIPTION (https://www.geeksforgeeks.org/minimum-number-swaps-required-sort-array/)
+'''
+def num_swaps_required(nums)->int:
+    n, pos_map, num_swaps = len(nums), {}, 0
+    visited = [False]*n
+    for idx, x in enumerate(nums):
+        pos_map[x] = idx
+    nums.sort()
+    for i in range(n):
+        if visited[i] or pos_map[nums[i]] == i:
+            continue
+        j=i
+        while not visited[j]:
+            visited[j] = True
+            j = pos_map[nums[j]]
+            num_swaps +=1
+        num_swaps -=1
+    return num_swaps
+
+'''
+    223. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-provinces/)
+'''
+
 def main():
     print("Entering Main")
     return 0

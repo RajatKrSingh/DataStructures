@@ -4882,6 +4882,475 @@ public int minDistance(String word1, String word2) {
     return dp[word1_len][word2_len];
 }
 
+/*
+    203. PROBLEM DESCRIPTION (https://leetcode.com/problems/path-sum-ii/)
+*/
+public List<List<Integer>> pathSum(TreeNode root, int targetSum) {
+    List<List<Integer>> result = new ArrayList<>();
+    helper(root, targetSum, new ArrayList<>(), result);
+    return result;
+}
+
+public void helper(TreeNode root, int targetSum, List<Integer> cur_path, List<List<Integer>> result)
+{
+    if(root==null)
+        return;
+    targetSum -= root.val;
+    cur_path.add(root.val);
+    if(root.right==null && root.left==null && targetSum==0)
+        result.add(new ArrayList<>(cur_path));
+    helper(root.left, targetSum, cur_path, result);
+    helper(root.right, targetSum, cur_path, result);
+    cur_path.remove(cur_path.size()-1);
+}
+
+/*
+    204. PROBLEM DESCRIPTION (https://leetcode.com/problems/partition-equal-subset-sum/)
+*/
+public boolean canPartition(int[] nums) {
+    int n = nums.length, sum_nums=0;
+    for(int x:nums)
+        sum_nums += x;
+    if(sum_nums%2 != 0)
+        return false;
+    sum_nums /= 2;
+    boolean dp[] = new boolean[sum_nums+1];
+    dp[0] = true;
+    for(int x: nums)
+        for(int iter_target=sum_nums; iter_target>=x; iter_target--)
+            dp[iter_target] = dp[iter_target] | dp[iter_target-x];
+    return dp[sum_nums];
+}
+
+/*
+    205. PROBLEM DESCRIPTION (https://leetcode.com/problems/path-sum-iii/)
+*/
+public int pathSum(TreeNode root, int targetSum) {
+    HashMap<Long, Integer> hmap = new HashMap<>();
+    hmap.put(0l, 1);
+    return helper(root, targetSum, hmap, 0);
+}
+
+public int helper(TreeNode root, int targetSum, HashMap<Long, Integer> hmap, long cur_sum_from_root)
+{
+    if(root==null)
+        return 0;
+    cur_sum_from_root += root.val;
+    int cur_paths = hmap.getOrDefault(cur_sum_from_root-targetSum, 0);
+    hmap.put(cur_sum_from_root, hmap.getOrDefault(cur_sum_from_root,0)+1);
+    cur_paths += helper(root.left, targetSum, hmap, cur_sum_from_root) + helper(root.right, targetSum, hmap, cur_sum_from_root);
+    hmap.put(cur_sum_from_root, hmap.get(cur_sum_from_root)-1);
+    return cur_paths;
+}
+
+/*
+    206. PROBLEM DESCRIPTION (https://leetcode.com/problems/palindromic-substrings/)
+*/
+public int countSubstrings(String s) {
+    char sArr[] = s.toCharArray();
+    int n = sArr.length, result = 0;
+    for(int i=0; i<n-1;i++)
+        result+= expand_from_center(sArr, i, i)+expand_from_center(sArr, i, i+1);
+    return result + expand_from_center(sArr, n-1, n-1);
+}
+public int expand_from_center(char[] sArr, int left, int right)
+{
+    int result=0, n = sArr.length;
+    while(left>=0 && right<n)
+    {
+        if(sArr[left--]!=sArr[right++])
+            break;
+        result++;
+    }
+    return result;
+}
+
+/*
+    207. PROBLEM DESCRIPTION (https://leetcode.com/problems/remove-boxes/)
+*/
+public int removeBoxes(int[] boxes) {
+    int dp[][][] = new int[100][100][100];
+    return calculateScore(dp, boxes, 0, boxes.length-1, 0);
+}
+public int calculateScore(int dp[][][], int boxes[], int left, int right, int k)
+{
+    if(left>right)
+        return 0;
+    while(right>left && boxes[right]==boxes[right-1])
+    {
+        right--;
+        k++;
+    }
+    if(dp[left][right][k]!=0)
+        return dp[left][right][k];
+    
+    dp[left][right][k] = calculateScore(dp, boxes, left, right-1, 0) + (k+1)*(k+1);
+    for(int i=left; i<right; i++)
+    {
+        if(boxes[i]==boxes[right])
+            dp[left][right][k] = Math.max(dp[left][right][k], calculateScore(dp, boxes, left, i, k+1)+ calculateScore(dp, boxes, i+1, right-1, 0));
+    }
+    return dp[left][right][k];
+}
+
+/*
+    208. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-palindrome/)
+*/
+public int longestPalindrome(String s) {
+    HashMap<Character, Integer> hmap = new HashMap<>();
+    boolean oddExists = false;
+    int result = 0;
+    for(char c: s.toCharArray())
+        hmap.put(c, hmap.getOrDefault(c,0)+1);
+    for(int value: hmap.values())
+    {
+        oddExists |= (value%2==1);
+        result += (value/2)*2;
+    }
+    return result + (oddExists?1:0);
+}
+
+/*
+    209. PROBLEM DESCRIPTION (https://leetcode.com/problems/reverse-vowels-of-a-string/)
+*/
+public String reverseVowels(String s) {
+    String vowels = "aeiouAEIOU";
+    char sArr[] = s.toCharArray();
+    int left= 0, right = s.length()-1;
+    while(left<right)
+    {
+        if(vowels.indexOf(sArr[left])==-1)
+            left++;
+        else if (vowels.indexOf(sArr[right])==-1)
+            right--;
+        else
+        {
+            char temp = sArr[left];
+            sArr[left++] = sArr[right];
+            sArr[right--] = temp;
+        }
+    }
+    return String.valueOf(sArr);
+}
+
+/*
+    210. PROBLEM DESCRIPTION (https://leetcode.com/problems/spiral-matrix-ii/)
+*/
+public int[][] generateMatrix(int n) {
+    int spiral_depth = 0, matrix[][] = new int[n][n], cur_num = 1;
+    while(cur_num<=n*n)
+    {
+        for(int col_idx=spiral_depth; col_idx<n-spiral_depth; col_idx++)
+            matrix[spiral_depth][col_idx] = cur_num++;
+        
+        for(int row_idx=spiral_depth+1; row_idx<n-spiral_depth; row_idx++)
+            matrix[row_idx][n-1-spiral_depth] = cur_num++;
+        
+        for(int col_idx=n-spiral_depth-2; col_idx>=spiral_depth; col_idx--)
+            matrix[n-1-spiral_depth][col_idx] = cur_num++;
+        
+        for(int row_idx=n-spiral_depth-2; row_idx>spiral_depth; row_idx--)
+            matrix[row_idx][spiral_depth] = cur_num++;
+        spiral_depth++;
+    }
+    return matrix;
+}
+
+/*
+    211. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-binary-search-trees/)
+*/
+public int numTrees(int n) {
+    int dp[]= new int[n+1];
+    dp[1] = 1;
+    dp[0] = 1;
+    for(int i=2; i<=n; i++)
+        for(int j=0; j<i; j++)
+            dp[i] += (dp[j]*dp[i-j-1]);
+    return dp[n];
+}
+
+/*
+    212. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-harmonious-subsequence/)
+*/
+public int findLHS(int[] nums) {
+    HashMap<Integer, Integer> hmap = new HashMap<>();
+    int result=0;
+    for(int x: nums)
+        hmap.put(x, hmap.getOrDefault(x, 0)+1);
+    for(int k: hmap.keySet())
+        if(hmap.containsKey(k-1))
+            result = Math.max(result, hmap.get(k-1)+hmap.get(k));
+    return result;
+}
+
+/*
+    213. PROBLEM DESCRIPTION (https://leetcode.com/problems/subtree-of-another-tree/)
+*/
+public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+    if(root==null)
+        return false;
+    boolean isMatch = checkSubtree(root, subRoot);
+    return isMatch || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+}
+public boolean checkSubtree(TreeNode root, TreeNode subRoot)
+{
+    if(root==null && subRoot==null)
+        return true;
+    if(root==null || subRoot==null)
+        return false;
+    if(root.val!=subRoot.val)
+        return false;
+    return checkSubtree(root.left, subRoot.left) && checkSubtree(root.right, subRoot.right);
+}
+
+/*
+    214. PROBLEM DESCRIPTION (https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/)
+*/
+public int findKthNumber(int m, int n, int k) {
+    int left=1, right=m*n, mid;
+    while(left<right)
+    {
+        mid = (left+right)/2;
+        int count = 0;
+        for(int m_val=1; m_val<=m; m_val++)
+            count += Math.min(n, mid/m_val);
+        if(count>=k)
+            right = mid;
+        else
+            left = mid+1;
+    }
+    return left;
+}
+
+/*
+    215. PROBLEM DESCRIPTION (https://leetcode.com/problems/frog-jump/)
+*/
+public boolean canCross(int[] stones) {
+    int n =stones.length;
+    boolean dp[][]= new boolean[n][n+1];
+    dp[0][0] = true;
+    for(int stone_idx=1; stone_idx<n; stone_idx++)
+    {
+        int cur_stone_pos = stones[stone_idx];
+        for(int j=0; j<stone_idx; j++)
+        {
+            int jump_req = cur_stone_pos - stones[j];
+            if(jump_req>n)
+                continue;
+            dp[stone_idx][jump_req] = dp[j][jump_req-1] || dp[j][jump_req];
+            if(jump_req+1<=n)
+                dp[stone_idx][jump_req] |= dp[j][jump_req+1];
+        }
+    }
+    for(int i=0;i<=n;i++)
+        if(dp[n-1][i])
+            return true;
+    return false;
+}
+
+/*
+    216. PROBLEM DESCRIPTION (https://leetcode.com/problems/set-mismatch/)
+*/
+public int[] findErrorNums(int[] nums) {
+    int n = nums.length, actual_sum=0, missing_number = 0;
+    HashSet<Integer> hset = new HashSet<Integer>();
+    for(int x: nums)
+    {
+        actual_sum += x;
+        hset.add(x);
+    }
+    for(int i=1; i<=n;i++)
+    {
+        if(!hset.contains(i))
+        {
+            missing_number=i;
+            break;
+        }
+    }
+    int expected_sum = n*(n+1)/2;
+    int added_number = actual_sum-expected_sum+missing_number;
+    return new int[]{added_number, missing_number};
+}
+
+/*
+    217. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-product-of-word-lengths/)
+*/
+public int maxProduct(String[] words) {
+    int n = words.length, idx=0;
+    int code_map[] = new int[n];
+    for(String s:words)
+    {
+        int hashcode =0;
+        for(char c:s.toCharArray())
+            hashcode |= (1<<(c-'a'));
+        code_map[idx++]=hashcode;
+    }
+    int result = 0;
+    for(int i=0; i<n; i++)
+    {
+        int code1= code_map[i];
+        for(int j=i+1; j<n; j++)
+        {
+            int code2 = code_map[j];
+            if((code1 & code2) == 0)
+                result = Math.max(result, words[i].length() * words[j].length());
+        }
+    }
+    return result;
+}
+
+/*
+    218. PROBLEM DESCRIPTION (https://leetcode.com/problems/shortest-distance-to-a-character/)
+*/
+public int[] shortestToChar(String s, char c) {
+    int n=s.length();
+    int result[]=new int[n], pos_idx_arr[] = new int[n], list_idx=0;
+    Arrays.fill(result, n);
+    char cArr[] = s.toCharArray();
+    for(int i=0; i<n; i++)
+        if(cArr[i]==c)
+            pos_idx_arr[list_idx++] = i;
+    int idx = 0; 
+    for(int i=0; i<n; i++)
+    {
+        if(cArr[i]==c)
+        {
+            result[i]=0;
+            idx++;
+        }
+        if(idx>0)
+            result[i] = i - pos_idx_arr[idx-1];
+        if(idx<list_idx)
+            result[i] = Math.min(result[i], pos_idx_arr[idx] - i);
+    }
+    return result;
+}
+
+/*
+    219. PROBLEM DESCRIPTION (https://leetcode.com/problems/integer-break/)
+*/
+public int integerBreak(int n) {
+    int memo[] = new int[n+1];
+    memo[1] = 1;
+    helper(memo, n);
+    return memo[n];
+}
+public int helper(int memo[], int n)
+{
+    if(memo[n]>0)
+        return memo[n];
+    int result = 0;
+    for(int i=1; i<n; i++)
+        result = Math.max(result, Math.max(n-i, helper(memo, n-i))*i);
+    return memo[n] = result;
+}
+
+/*
+    220. PROBLEM DESCRIPTION (https://leetcode.com/problems/degree-of-an-array/)
+*/
+public int findShortestSubArray(int[] nums) {
+    int n=nums.length, result, degree = 1;
+    HashMap<Integer, Integer> start_hmap = new HashMap<>(), end_hmap = new HashMap<>(), freq_hmap = new HashMap<>();
+    for(int i=0; i<n; i++)
+    {
+        int cur_num = nums[i];
+        if(!start_hmap.containsKey(cur_num))
+        {
+            start_hmap.put(cur_num, i);
+            end_hmap.put(cur_num, i);
+            freq_hmap.put(cur_num, 1);
+        }
+        else
+        {
+            end_hmap.put(cur_num, i);
+            int prev_value = freq_hmap.get(cur_num);
+            freq_hmap.put(cur_num, prev_value+1);
+            degree = Math.max(degree, prev_value+1);
+        }
+    }
+    result = n;
+    for(int cur_num: freq_hmap.keySet())
+        if(freq_hmap.get(cur_num)==degree)
+            result = Math.min(result, end_hmap.get(cur_num)-start_hmap.get(cur_num)+1);
+    return result;
+}
+
+/*
+    221. PROBLEM DESCRIPTION (https://leetcode.com/problems/open-the-lock/)
+*/
+public int openLock(String[] deadends, String target) {
+    HashSet<String> visited_hset = new HashSet<>(), deadends_hset = new HashSet<String>(Arrays.asList(deadends));
+    Deque<String> bfs_q = new ArrayDeque<>();
+    int num_turns = 0;
+    bfs_q.addLast("0000");
+    visited_hset.add("0000");
+    while(!bfs_q.isEmpty())
+    {
+        int cur_level_size = bfs_q.size();
+        for(int i=0; i<cur_level_size; i++)
+        {
+            String popped_node = bfs_q.pollFirst();
+            if(deadends_hset.contains(popped_node))
+                continue;
+            if(popped_node.equals(target))
+                return num_turns;
+            char code_arr[] = popped_node.toCharArray();
+            for(int j=0; j<4; j++)
+            {
+                char prev_char = code_arr[j];
+                if(prev_char=='9')
+                    code_arr[j]='0';
+                else
+                    code_arr[j]+=1;
+                String reconstructed_arr = String.valueOf(code_arr);
+                if(visited_hset.add(reconstructed_arr))
+                    bfs_q.addLast(reconstructed_arr);
+                if(prev_char=='0')
+                    code_arr[j]='9';
+                else
+                    code_arr[j]= (char)(prev_char-1);
+                reconstructed_arr = String.valueOf(code_arr);
+                if(visited_hset.add(reconstructed_arr))
+                    bfs_q.addLast(reconstructed_arr);
+                code_arr[j] = prev_char;
+            }
+        }
+        num_turns++;
+    }
+    return -1;
+}
+
+/*
+    222. PROBLEM DESCRIPTION (https://www.geeksforgeeks.org/minimum-number-swaps-required-sort-array/)
+*/
+public static int num_swaps_required(int nums[])
+{
+    int n = nums.length, cycle_swaps=0;
+    boolean visited[] = new boolean[n];
+    HashMap<Integer, Integer> hmap = new HashMap<>();
+    for(int i=0; i<n; i++)
+        hmap.put(nums[i], i);
+    Arrays.sort(nums);
+    for(int i=0; i<n ; i++)
+    {
+        if(hmap.get(nums[i])==i || visited[i])
+            continue;
+        int j = i;
+        while(!visited[j])
+        {
+            visited[j] = true;
+            j=hmap.get(nums[j]);
+            cycle_swaps+=1;
+        }
+        cycle_swaps-=1;
+    }
+    return cycle_swaps;
+}
+
+/*
+    223. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-provinces/)
+*/
+
 public static void main(String args[])
 {
     Scanner in = new Scanner(System.in);
