@@ -5350,6 +5350,956 @@ public static int num_swaps_required(int nums[])
 /*
     223. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-provinces/)
 */
+public int findCircleNum(int[][] isConnected) {
+    int n = isConnected.length, num_provinces=0;
+    boolean isVisited[] = new boolean[n];
+    for(int i=0; i<n; i++)
+    {
+        if(isVisited[i])
+            continue;
+        isVisited[i]=true;
+        num_provinces++;
+        Deque<Integer> bfs_stck = new ArrayDeque<>();
+        bfs_stck.offer(i);
+        while(!bfs_stck.isEmpty())
+        {
+            int popped_node = bfs_stck.pollFirst();
+            for(int j=i+1; j<n; j++)
+            {
+                if(!isVisited[j] && isConnected[popped_node][j]==1)
+                {
+                    bfs_stck.offerLast(j);
+                    isVisited[j]=true;
+                }
+            }
+        }
+    }
+    return num_provinces;
+}
+
+/*
+    224. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/)
+*/
+public int minTaps(int n, int[] ranges) {
+    int dp[] = new int[n+1];
+    Arrays.fill(dp, n+1);
+    dp[0]=0;
+    for(int i=0; i<=n; i++)
+    {
+        int cur_tap_range = ranges[i];
+        int start_idx = Math.max(0, i-cur_tap_range);
+        for(int j= start_idx+1; j<=Math.min(n, i+cur_tap_range); j++)
+            dp[j] = Math.min(dp[j], dp[start_idx]+1);
+    }
+    return dp[n]==n+1?-1:dp[n];
+}
+
+/*
+    225. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/)
+*/
+public int minDeletions(String s) {
+    int char_map[] = new int[26], n=s.length(), result = 0;
+    char sArr[] = s.toCharArray();
+    for(char c: sArr)
+        char_map[c-'a']++;
+    Arrays.sort(char_map);
+    for(int i=24;i>=0;i--)
+    {
+        while(char_map[i] >= Math.max(char_map[i+1], 1))
+        {
+            result++;
+            char_map[i]--;
+        }
+    }
+    return result;
+}
+
+/*
+    226. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/)
+*/
+public int[] sumZero(int n) {
+    int result[] = new int[n], cur_num=1;
+    for(int i=0;i<n/2; i++)
+    {
+        result[2*i] = cur_num;
+        result[2*i+1] -= cur_num;
+        cur_num++;
+    }
+    return result;
+}
+
+/*
+    227. PROBLEM DESCRIPTION (https://leetcode.com/problems/partition-array-into-disjoint-intervals/)
+*/
+public int partitionDisjoint(int[] nums) {
+    int n=nums.length, cur_max = nums[0], overall_left_max = nums[0], result = 1;
+    for(int i=1; i<n; i++)
+    {
+        if(nums[i]<overall_left_max)
+        {
+            overall_left_max = cur_max;
+            result = i+1;
+        }
+        cur_max = Math.max(cur_max, nums[i]);
+    }
+    return result;
+}
+
+/*
+    228. PROBLEM DESCRIPTION (https://leetcode.com/problems/video-stitching/)
+*/
+public int videoStitching(int[][] clips, int time) {
+    Arrays.sort(clips, (a,b)->(Integer.compare(a[0], b[0])));
+    int dp[] = new int[time+1], n=clips.length;
+    Arrays.fill(dp, time+1);
+    dp[0] = 0;
+    for(int i=0;i<n; i++)
+    {
+        int start_idx = clips[i][0], end_idx = Math.min(time, clips[i][1]);
+        for(int j=start_idx+1; j<=end_idx; j++)
+            dp[j] = Math.min(dp[j], dp[start_idx]+1);
+    }
+    return (dp[time]==time+1?-1:dp[time]);
+}
+
+/*
+    229. PROBLEM DESCRIPTION (https://leetcode.com/problems/koko-eating-bananas/)
+*/
+public int minEatingSpeed(int[] piles, int h) {
+    int left = 0, right = 0, n = piles.length;
+    for(int x: piles)
+    {
+        left += x;
+        right = Math.max(right, x);
+    }
+    left /= h;
+    left = Math.max(1, left);
+    while(left<right)
+    {
+        int mid = (left+right)/2;
+        if(calculate_days(piles, mid)>h)
+            left = mid+1;
+        else
+            right = mid;
+    }
+    return left;
+}
+public int calculate_days(int piles[], int speed)
+{
+    int days = 0;
+    for(int x:piles)
+        days += (x+speed-1)/speed;
+    return days;
+}
+
+/*
+    230. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-common-subsequence/)
+*/
+public int longestCommonSubsequence(String text1, String text2) {
+    char t1Arr[] = text1.toCharArray() , t2Arr[] = text2.toCharArray();
+    int memo[][] = new int[t1Arr.length][t2Arr.length];
+    for(int i=0;i<t1Arr.length; i++)
+        Arrays.fill(memo[i], -1);
+    int result = helper(t1Arr, t2Arr, 0, 0, memo);
+    return result;
+}
+public int helper(char[] t1Arr, char[] t2Arr, int idx1, int idx2, int memo[][])
+{
+    if( (idx1==t1Arr.length) || (idx2==t2Arr.length) )
+        return 0;
+    if(memo[idx1][idx2]>=0)
+        return memo[idx1][idx2];
+    char cur_c1 = t1Arr[idx1], cur_c2 = t2Arr[idx2];
+    int maximum_match = helper(t1Arr, t2Arr, idx1+1, idx2+1, memo);
+    if(cur_c1 == cur_c2)
+        maximum_match += 1;
+    
+    maximum_match = Math.max(maximum_match, helper(t1Arr, t2Arr, idx1+1, idx2, memo));
+    maximum_match = Math.max(maximum_match, helper(t1Arr, t2Arr, idx1, idx2+1, memo));
+    return memo[idx1][idx2] = maximum_match;
+}
+
+/*
+    231. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-number-of-occurrences/)
+*/
+public boolean uniqueOccurrences(int[] arr) {
+    HashMap<Integer, Integer> hmap = new HashMap<>();
+    for(int x: arr)
+        hmap.put(x, hmap.getOrDefault(x, 0)+1);
+    HashSet<Integer> hset = new HashSet<>();
+    for(int x: hmap.values())
+        if(!hset.add(x))
+            return false;
+    return true;
+}
+
+/*
+    232. PROBLEM DESCRIPTION (https://leetcode.com/problems/pancake-sorting/)
+*/
+public List<Integer> pancakeSort(int[] arr) {
+    List<Integer> result = new ArrayList<>();
+    int n = arr.length;
+    int idx_map[] = new int[n];
+    for(int i=0; i<n; i++)
+        idx_map[arr[i]-1] = i+1;
+    for(int i=0; i<n; i++)
+    {
+        int index_right = idx_map[i], cur_num = arr[i];
+        if(index_right-1!=i)
+        {
+            addpancake(result, index_right);
+            addpancake(result, index_right-i);
+            addpancake(result, index_right-i-1);
+            addpancake(result, index_right-i-2);
+            addpancake(result, index_right-i-1);
+            addpancake(result, index_right);
+            idx_map[arr[i]-1] = index_right;
+            arr[index_right-1] = arr[i];
+        }
+    }
+    return result;
+}
+public void addpancake(List<Integer> result, int p)
+{
+    if(p<=1)
+        return;
+    if(!result.isEmpty() && p==result.get(result.size()-1))
+        result.remove(result.size()-1);
+    else
+        result.add(p);
+}
+
+/*
+    233. PROBLEM DESCRIPTION (https://leetcode.com/problems/cheapest-flights-within-k-stops/)
+*/
+public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+    int dist[] = new int[n];
+    Arrays.fill(dist, -1);
+    dist[src] = 0;
+    for(int i=0; i<=k; i++)
+    {
+        int next_dist[] = Arrays.copyOf(dist, n);
+        for(int f[]: flights)
+            if(dist[f[0]]!=-1 && (next_dist[f[1]]==-1 || dist[f[0]]+f[2]<next_dist[f[1]]))
+                next_dist[f[1]] = dist[f[0]]+f[2];
+        dist = next_dist;
+    }
+    return dist[dst];
+}
+
+/*
+    234. PROBLEM DESCRIPTION (https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/)
+*/
+public boolean kLengthApart(int[] nums, int k) {
+    int prev = -1, n = nums.length;
+    for(int i=0; i<n; i++)
+    {
+        if(nums[i]==1)
+        {
+            if(prev!=-1 && (i - prev-1)<k)
+                return false;
+            prev = i;
+        }
+    }
+    return true;
+}
+
+/*
+    235. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/)
+*/
+public int maxScore(int[] cardPoints, int k) {
+    int n = cardPoints.length;
+    int cur_sum = 0, result;
+    for(int i=n-k; i<n; i++)
+        cur_sum+=cardPoints[i];
+    result = cur_sum;
+    for(int i=n-k; i<n; i++)
+    {
+        cur_sum += cardPoints[i+k-n] - cardPoints[i];
+        result = Math.max(result, cur_sum);
+    }
+    return result;
+}
+
+/*
+    236. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/)
+*/
+public int numberOfSteps(int num) {
+    int steps = 0;
+    while(num>0)
+    {
+        if(num%2==0)
+            num/=2;
+        else
+            num-=1;
+        steps++;
+    }
+    return steps;
+}
+
+/*
+    237. PROBLEM DESCRIPTION (https://leetcode.com/problems/making-a-large-island/)
+*/
+public int largestIsland(int[][] grid) {
+    int n = grid.length, directions[][] = {{0,-1},{-1,0},{1,0},{0,1}}, current_island_number = 2, result = 0;
+    HashMap<Integer, Integer> hmap = new HashMap<>();
+    for(int i=0; i<n; i++) {
+        for(int j=0; j<n; j++) {
+            if(grid[i][j]==1) {
+                int island_size = paint_islands(grid, i, j, current_island_number, directions, n);
+                hmap.put(current_island_number++, island_size);
+                result = Math.max(result, island_size);
+            }
+        }
+    }
+
+    for(int i=0; i<n; i++)
+        for(int j=0; j<n; j++)
+            if(grid[i][j]==0)
+                result = Math.max(result, get_combined_island_size(grid, i, j, hmap, directions, n));
+    return result;
+}
+
+public int paint_islands(int grid[][], int row, int col, int color_number, int directions[][], int n)
+{
+    grid[row][col] = color_number;
+    int island_size = 1;
+    for(int d[]: directions)
+    {
+        int new_row = d[0]+row;
+        int new_col = d[1]+col;
+        if(new_row>=0 && new_row<n && new_col<n && new_col>=0 && grid[new_row][new_col]==1)
+            island_size += paint_islands(grid, new_row, new_col, color_number, directions, n);
+    }
+    return island_size;
+}
+public int get_combined_island_size(int grid[][], int row, int col, HashMap<Integer, Integer> hmap, int directions[][], int n)
+{
+    int current_size = 1;
+    HashSet<Integer> hset = new HashSet<>();
+    for(int d[]: directions)
+    {
+        int new_row = d[0]+row;
+        int new_col = d[1]+col;
+        if(new_row>=0 && new_col>=0 && new_row<n && new_col<n)
+        {
+            int cur_island_num = grid[new_row][new_col];
+            if(cur_island_num!=0 && hset.add(cur_island_num))
+                current_size += hmap.get(cur_island_num);
+        }
+    }
+    return current_size;
+}
+
+/*
+    238. PROBLEM DESCRIPTION (https://leetcode.com/problems/range-sum-of-bst/)
+*/
+public int rangeSumBST(TreeNode root, int low, int high) {
+    if(root==null)
+        return 0;
+    int current_val = 0;
+    if(root.val<high)
+        current_val += rangeSumBST(root.right, low, high);
+    if(root.val>low)
+        current_val += rangeSumBST(root.left, low, high);
+    if(root.val>=low && root.val<=high)
+        current_val += root.val;
+    return current_val;
+}
+
+/*
+    239. PROBLEM DESCRIPTION (https://leetcode.com/problems/prison-cells-after-n-days/)
+*/
+public int[] prisonAfterNDays(int[] cells, int n) {
+    HashMap<Integer, Integer> hmap = new HashMap<>();
+    List<int[]> result_list = new ArrayList<>();
+    result_list.add(cells);
+    hmap.put(getHashCode(cells), 0);
+    int idx = 1;
+    while(idx<=n)
+    {
+        int next_cells[] = getNextCell(cells);
+        int next_hashcode = getHashCode(next_cells);
+        if(hmap.containsKey(next_hashcode))
+        {
+            int prev_idx = hmap.get(next_hashcode);
+            int cycle_len = idx-prev_idx;
+            int remainder = (n-prev_idx)%cycle_len;
+            return result_list.get(prev_idx+remainder);
+        }
+        cells = next_cells;
+        hmap.put(next_hashcode, idx);
+        result_list.add(cells);
+        idx++;
+    }
+    return cells;
+}
+
+public int getHashCode(int cells[])
+{
+    int bitcode = 0;
+    for(int i=0; i<8; i++)
+        bitcode = bitcode | (cells[i]<<i);
+    return bitcode;
+}
+
+public int[] getNextCell(int cells[])
+{
+    int next_cells[] = Arrays.copyOf(cells, 8);
+    next_cells[0] = next_cells[7] = 0;
+    for(int i=1; i<7; i++)
+        next_cells[i] = (cells[i-1]==cells[i+1]?1:0);
+    return next_cells;
+}
+
+/*
+    240. PROBLEM DESCRIPTION (https://leetcode.com/problems/baseball-game/)
+*/
+public int calPoints(String[] operations) {
+    int scores[] = new int[operations.length], top = 0, result=0;
+    for(String op: operations)
+    {
+        if(op.equals("+"))
+        {
+            scores[top] = scores[top-2]+scores[top-1];
+            top++;
+        }
+        else if(op.equals("D"))
+        {
+            scores[top] = 2 * scores[top-1];
+            top++;
+        }
+        else if(op.equals("C"))
+            top--;
+        else
+        {
+            int reconstructed_number = 0, start_idx = 0;
+            if(op.charAt(0)=='-')
+                start_idx++;
+            for(int i=start_idx; i<op.length(); i++)
+                reconstructed_number = 10*reconstructed_number + (op.charAt(i)-'0');
+            if(start_idx==1)
+                reconstructed_number = 0 - reconstructed_number;
+            scores[top++] = reconstructed_number;
+        }
+    }
+    for(int i=0; i<top; i++)
+        result += scores[i];
+    return result;
+}
+
+/*
+    241. PROBLEM DESCRIPTION (https://leetcode.com/problems/reorganize-string/)
+*/
+public String reorganizeString(String s) {
+    int char_count[] = new int[26], majority_index = 0, n = s.length(), result_idx=0;
+    char sArr[] = s.toCharArray(), resultArr[] = new char[n];
+    for(char c: sArr)
+        char_count[c-'a']++;
+    for(int i=1; i<26; i++)
+        if(char_count[i]>char_count[majority_index])
+            majority_index = i;
+    if(char_count[majority_index] > (n+1)/2)
+        return "";
+    for(int i=0; i<char_count[majority_index]; i++)
+    {
+        resultArr[result_idx] = (char)(majority_index+'a');
+        result_idx+=2;
+    }
+    for(int i=0; i<26; i++)
+    {
+        if(i==majority_index)
+            continue;
+        for(int count_iter=0; count_iter<char_count[i]; count_iter++)
+        {
+            if(result_idx>=n)
+                result_idx = 1;
+            resultArr[result_idx] = (char)(i+'a');
+            result_idx += 2;
+        }
+    }
+    return String.valueOf(resultArr);
+}
+
+/*
+    242. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/)
+*/
+public int minAddToMakeValid(String s) {
+    int result = 0, count_open=0;
+    for(char c: s.toCharArray())
+    {
+        if(c=='(')
+            count_open++;
+        else
+            count_open--;
+        if(count_open<0)
+        {
+            result -= count_open;
+            count_open = 0;
+        }
+    }
+    return result + count_open;
+}
+
+/*
+    243. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-repeating-character-replacement/)
+*/
+public int characterReplacement(String s, int k) {
+    int result = 0, n = s.length(), start_idx = 0, max_freq = 0;
+    HashMap<Character, Integer> hmap = new HashMap<>();
+    for(int end_idx=0; end_idx<n; end_idx++)
+    {
+        char cur_c = s.charAt(end_idx);
+        int cur_freq = hmap.getOrDefault(cur_c, 0)+1;
+        hmap.put(cur_c, cur_freq);
+        max_freq = Math.max(max_freq, cur_freq);
+        if(end_idx - start_idx +1 - max_freq > k)
+        {
+            char start_c = s.charAt(start_idx);
+            hmap.put(start_c, hmap.get(start_c)-1);
+            start_idx++;
+        }
+        else
+            result = Math.max(result, end_idx-start_idx+1);
+    }
+    return result;
+}
+
+/*
+    244. PROBLEM DESCRIPTION (https://leetcode.com/problems/set-matrix-zeroes/)
+*/
+public void setZeroes(int[][] matrix) {
+    int m=matrix.length, n =matrix[0].length;
+    boolean first_row_zero = false;
+    for(int x:matrix[0])
+    {
+        if(x==0)
+        {
+            first_row_zero = true;
+            break;
+        }
+    }
+    for(int j=0; j<n; j++)
+    {
+        for(int i=0; i<m; i++)
+        {
+            if(matrix[i][j]==0)
+            {
+                matrix[0][j] = 0;
+                break;
+            }
+        }
+    }
+    for(int i=1; i<m; i++)
+    {
+        for(int j=0; j<n; j++)
+        {
+            if(matrix[i][j]==0)
+            {
+                matrix[i][0] = 0;
+                break; 
+            }
+        }
+    }
+    for(int i=1; i<m;i++)
+    {
+        if(matrix[i][0]==0)
+            Arrays.fill(matrix[i], 0);
+    }
+    for(int j=0; j<n; j++)
+    {
+        if(matrix[0][j]==0)
+        {
+            for(int i=1;i<m; i++)
+                matrix[i][j] = 0;
+        }
+    }
+    if(first_row_zero)
+        Arrays.fill(matrix[0], 0);
+    
+}
+
+/*
+    245. PROBLEM DESCRIPTION (https://leetcode.com/problems/non-overlapping-intervals/)
+*/
+public int eraseOverlapIntervals(int[][] intervals) {
+    Arrays.sort(intervals, (a,b)->(Integer.compare(a[1],b[1])));
+    int n=intervals.length, cur_end = intervals[0][1], result =0;
+    for(int i=1; i<n; i++)
+    {
+        if(intervals[i][0]<cur_end)
+            result++;
+        else
+            cur_end = intervals[i][1];
+    }
+    return result;
+}
+
+/*
+    246. PROBLEM DESCRIPTION (https://leetcode.com/problems/rotate-image/)
+*/
+public void rotate(int[][] matrix) {
+    int n = matrix.length;
+    for(int cur_step=0; cur_step<n/2; cur_step++)
+    {
+        for(int i=cur_step; i<n-cur_step-1; i++)
+        {
+            int prev_value = matrix[cur_step][i];
+            matrix[cur_step][i] = matrix[n-1-i][cur_step];
+            matrix[n-1-i][cur_step] = matrix[n-1-cur_step][n-1-i];
+            matrix[n-1-cur_step][n-1-i] = matrix[i][n-1-cur_step];
+            matrix[i][n-1-cur_step] = prev_value;
+        }
+    }
+}
+
+/*
+    247. PROBLEM DESCRIPTION (https://leetcode.com/problems/pacific-atlantic-water-flow/)
+*/
+public List<List<Integer>> pacificAtlantic(int[][] heights) {
+    int m=heights.length, n=heights[0].length, directions[][] = {{0,-1}, {-1,0}, {0, 1}, {1, 0}};
+    Boolean pacific_reachable[][] = new Boolean[m][n], atlantic_reachable[][] = new Boolean[m][n];
+    for(int row_idx=0; row_idx<m; row_idx++)
+        island_explorer(heights, row_idx, 0, pacific_reachable, directions, m, n);
+    for(int col_idx=0; col_idx<n; col_idx++)
+        island_explorer(heights, 0, col_idx, pacific_reachable, directions, m, n);
+    for(int row_idx=0; row_idx<m; row_idx++)
+        island_explorer(heights, row_idx, n-1, atlantic_reachable, directions, m, n);
+    for(int col_idx=0; col_idx<n; col_idx++)
+        island_explorer(heights, m-1, col_idx, atlantic_reachable, directions, m, n);
+
+    List<List<Integer>> result = new ArrayList<>();
+    for(int row_idx=0; row_idx<m; row_idx++)
+        for(int col_idx=0; col_idx<n; col_idx++)
+            if(pacific_reachable[row_idx][col_idx]!=null && atlantic_reachable[row_idx][col_idx]!=null && (atlantic_reachable[row_idx][col_idx]==pacific_reachable[row_idx][col_idx]==true))
+                result.add(Arrays.asList(row_idx, col_idx));
+    return result;
+}
+public void island_explorer(int heights[][], int row, int col, Boolean ocean_reachable[][], int directions[][], int m, int n)
+{
+    ocean_reachable[row][col] = true;
+    for(int d[]: directions)
+    {
+        int new_row = row+d[0], new_col = col+d[1];
+        if(new_row>-1 && new_row<m && new_col>-1 && new_col<n && heights[new_row][new_col]>=heights[row][col] && ocean_reachable[new_row][new_col]==null)
+            island_explorer(heights, new_row, new_col, ocean_reachable, directions, m, n);
+    }
+}
+
+/*
+    248. PROBLEM DESCRIPTION (https://leetcode.com/problems/insert-interval/)
+*/
+public int[][] insert(int[][] intervals, int[] newInterval) {
+    int left=0, right=intervals.length-1, mid, n=intervals.length;
+    if(n==0)
+    {
+        int result[][] = new int[1][2];
+        result[0] = newInterval;
+        return result;
+    }
+    while(left<right)
+    {
+        mid = (left+right)/2;
+        if(intervals[mid][1] >= newInterval[0])
+            right = mid;
+        else
+            left = mid+1;
+    }
+    if(newInterval[1]<intervals[left][0])
+    {
+        int result[][] = new int[n+1][2];
+        result[left] = newInterval;
+        for(int i=0;i<left;i++)
+            result[i] = intervals[i];
+        for(int i=left; i<n; i++)
+            result[i+1] = intervals[i];
+        return result;
+    }
+    if(newInterval[1]<=intervals[left][1])
+    {
+        intervals[left][0] = Math.min(intervals[left][0], newInterval[0]);
+        return intervals;
+    }
+    if(newInterval[0]>intervals[left][1])
+    {
+        int result[][] = new int[n+1][2];
+        for(int i=0; i<n; i++)
+            result[i] = intervals[i];
+        result[n] = newInterval;
+        return result;
+    }
+    
+    int start_idx = left, end_interval = newInterval[1], end_idx=n-1;
+    right = end_idx;
+    while(left<right)
+    {
+        mid = (left+right)/2;
+        if(intervals[mid][1]<newInterval[1])
+            left = mid+1;
+        else
+            right = mid;
+    }
+    if(intervals[left][0]>newInterval[1])
+        left--;
+    int new_interval_len = n - (left - start_idx);
+    int result[][] = new int[new_interval_len][2];
+    for(int i=0;i<start_idx;i++)
+        result[i] = intervals[i];
+    result[start_idx] = new int[]{Math.min(intervals[start_idx][0], newInterval[0]), Math.max(newInterval[1], intervals[left][1]) };
+    for(int i = left+1; i<n; i++)
+        result[start_idx+i-left] = intervals[i];
+    return result;
+}
+
+/*
+    249. PROBLEM DESCRIPTION (https://leetcode.com/problems/squares-of-a-sorted-array/)
+*/
+public int[] sortedSquares(int[] nums) {
+    int positive_idx=0, negative_idx=0, n = nums.length;
+    int result[] = new int[n], result_idx =0; 
+    while(positive_idx<n && nums[positive_idx]<0)
+        positive_idx++;
+    negative_idx = positive_idx-1;
+    while(positive_idx<n && negative_idx>-1)
+    {
+        if((0-nums[negative_idx])>nums[positive_idx])
+            result[result_idx++] = nums[positive_idx]*nums[positive_idx++];
+        else
+            result[result_idx++] = nums[negative_idx]*nums[negative_idx--];
+    }
+    while(positive_idx<n)
+        result[result_idx++] = nums[positive_idx]*nums[positive_idx++];
+    while(negative_idx>-1)
+        result[result_idx++] = nums[negative_idx]*nums[negative_idx--];
+    return result;
+}
+
+/*
+    250. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-word-in-dictionary/)
+*/
+public class TrieNode
+{
+    TrieNode charMap[] = new TrieNode[26];
+    boolean isWord = false; 
+    public TrieNode(){}
+    public void addNode(String word)
+    {
+        TrieNode cur_node = this;
+        for(int i=0; i<word.length(); i++)
+        {
+            char c = word.charAt(i);
+            if(cur_node.charMap[c-'a']==null)
+                cur_node.charMap[c-'a'] = new TrieNode();
+            cur_node = cur_node.charMap[c-'a'];
+        }
+        cur_node.isWord=true;
+    }
+}
+String result;
+public String longestWord(String[] words) {
+    TrieNode root = new TrieNode();
+    result = new String();
+    for(String w: words)
+        root.addNode(w);
+    findLongestWord(root, new StringBuffer());
+    return result.toString();
+}
+
+public void findLongestWord(TrieNode root, StringBuffer sb)
+{
+    if(result.length()<sb.length())
+        result = sb.toString();
+    for(int i=0; i<26; i++)
+    {
+        if(root.charMap[i]!=null && root.charMap[i].isWord)
+        {
+            sb.append((char)(i+'a'));
+            findLongestWord(root.charMap[i], sb);
+            sb.setLength(sb.length()-1);
+        }
+    }
+}
+
+/*
+    251. PROBLEM DESCRIPTION (https://leetcode.com/problems/all-possible-full-binary-trees/)
+*/
+public List<TreeNode> allPossibleFBT(int n) {
+    HashMap<Integer, List<TreeNode>> cache = new HashMap<>();
+    if(n%2==0)
+        return new ArrayList<>();
+    cache.put(1, List.of(new TreeNode()));
+    return helper(n, cache);
+}
+public List<TreeNode> helper(int n, HashMap<Integer, List<TreeNode>> cache)
+{
+    if(cache.containsKey(n))
+        return cache.get(n);
+    List<TreeNode> cur_list = new ArrayList<>();
+    cache.put(n, cur_list);
+    for(int left_nodes=1; left_nodes<n-1; left_nodes+=2)
+    {
+        int right_nodes = n-1-left_nodes;
+        List<TreeNode> left = helper(left_nodes, cache);
+        List<TreeNode> right = helper(right_nodes, cache);
+        for(TreeNode l: left)
+        {
+            for(TreeNode r:right)
+            {
+                TreeNode cur_root = new TreeNode(0, l, r);
+                cur_list.add(cur_root);
+            }
+        }
+    }
+    return cur_list;
+}
+
+/*
+    252. PROBLEM DESCRIPTION (https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/)
+*/
+int result;
+public int tilingRectangle(int n, int m) {
+    result = -1;
+    int height_remaining[] = new int[m];
+    Arrays.fill(height_remaining, n);
+    helper(height_remaining, m, 0);
+    return result;
+}
+public void helper(int height_remaining[], int m, int cur_blocks_placed)
+{
+    int cur_max_height = height_remaining[0];
+    for(int x: height_remaining)
+        cur_max_height = Math.max(cur_max_height, x);
+    if(result!=-1 && cur_blocks_placed==result)
+        return;
+    if(cur_max_height == 0)
+    {
+        if(result==-1 || result>cur_blocks_placed)
+            result = cur_blocks_placed;
+        return;
+    }
+    int cur_start = 0, cur_end, width = 0;
+    while(height_remaining[cur_start]!=cur_max_height)
+        cur_start++;
+    cur_end = cur_start;
+    while(cur_end+1<m && height_remaining[cur_end+1]==cur_max_height)
+        cur_end++;
+    width = cur_end-cur_start+1;
+    int max_square_size = Math.min(width, cur_max_height);
+    for(int square_side=max_square_size; square_side>0; square_side--)
+    {
+        Arrays.fill(height_remaining, cur_start, cur_start+square_side, cur_max_height-square_side);
+        int new_max_height = cur_max_height-square_side;
+        if(cur_start+square_side<m)
+            new_max_height = height_remaining[cur_start+square_side];
+        helper(height_remaining, m, cur_blocks_placed+1);
+        Arrays.fill(height_remaining, cur_start, cur_start+square_side, cur_max_height);
+    }
+}
+
+/*
+    253. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/)
+*/
+public int numSubseq(int[] nums, int target) {
+    Arrays.sort(nums);
+    int n=nums.length, left_idx=0, modval = 1_000_000_007, result = 0;
+    int right_idx = n-1, power[] = new int[n];
+    power[0] = 1;
+    for(int i=1; i<n; i++)
+        power[i] = (power[i-1]*2)%modval;
+    while(left_idx<=right_idx)
+    {
+        while(right_idx>=left_idx && nums[left_idx]+nums[right_idx]>target)
+            right_idx--;
+        int count_ele = right_idx-left_idx+1;
+        if(count_ele>0)
+            result = (result + power[count_ele-1]) % modval;
+        left_idx++;
+    }
+    return result;
+}
+
+/*
+    254. PROBLEM DESCRIPTION (https://leetcode.com/problems/repeated-dna-sequences/)
+*/
+public class TrieNode
+{
+    TrieNode char_map[] = new TrieNode[26];
+    boolean isWord=false, isAdded = false;
+    public boolean addWord(String w)
+    {
+        TrieNode cur_node = this;
+        for(char c: w.toCharArray())
+        {
+            if(cur_node.char_map[c-'A'] == null)
+                cur_node.char_map[c-'A'] = new TrieNode();
+            cur_node = cur_node.char_map[c-'A'];
+        }
+        boolean toAdd = false;
+        if(cur_node.isWord)
+        {
+            if(!cur_node.isAdded)
+                toAdd = true;
+            cur_node.isAdded = true;
+        }
+        cur_node.isWord = true;
+        return toAdd;
+    }
+}
+
+public List<String> findRepeatedDnaSequences(String s) {
+    List<String> result = new ArrayList<>();
+    int n=s.length();
+    TrieNode root = new TrieNode();
+    for(int i=0;i<=n-10; i++)
+    {
+        String cur_str = s.substring(i, i+10);
+        if(root.addWord(cur_str))
+            result.add(cur_str);
+    }
+    return result;
+}
+
+/*
+    255. PROBLEM DESCRIPTION (https://leetcode.com/problems/k-closest-points-to-origin/)
+*/
+public int[][] kClosest(int[][] points, int k) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a,b)->(Integer.compare(a[0], b[0])));
+    int result[][] = new int[k][2];
+    for(int p[]: points)
+        pq.offer(new int[]{p[0]*p[0]+ p[1]*p[1], p[0], p[1]});
+    for(int i=0; i<k; i++)
+    {
+        int polled_item[] = pq.poll();
+        result[i][0] = polled_item[1];
+        result[i][1] = polled_item[2];
+    }
+    return result;
+}
+
+/*
+    256. PROBLEM DESCRIPTION (https://leetcode.com/problems/sort-array-by-parity/)
+*/
+public int[] sortArrayByParity(int[] nums) {
+    int left_idx = 0, right_idx = nums.length-1;
+    while(left_idx<right_idx)
+    {
+        if(nums[left_idx]%2==0)
+            left_idx++;
+        else if(nums[right_idx]%2!=0)
+            right_idx--;
+        else
+        {
+            nums[left_idx] += nums[right_idx];
+            nums[right_idx] = nums[left_idx]-nums[right_idx];
+            nums[left_idx++] -= nums[right_idx--];
+        }
+    }
+    return nums;
+}
+
+/*
+    257. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/)
+*/
 
 public static void main(String args[])
 {

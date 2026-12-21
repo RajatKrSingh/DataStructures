@@ -4048,6 +4048,656 @@ def num_swaps_required(nums)->int:
 '''
     223. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-provinces/)
 '''
+def findCircleNum(self, isConnected: List[List[int]]) -> int:
+    n = len(isConnected)
+    parent, num_provinces = [i for i in range(n)], n
+    def union(x, y):
+        parent_x, parent_y = get_parent(x), get_parent(y)
+        parent[parent_y] = parent_x
+
+
+    def get_parent(x):
+        if parent[x]!=x:
+            parent[x] = get_parent(parent[x])
+        return parent[x]
+    
+    for connection_city1 in range(n):
+        for connection_city2 in range(connection_city1+1, n):
+            if isConnected[connection_city1][connection_city2] and get_parent(connection_city1)!=get_parent(connection_city2):
+                union(connection_city1, connection_city2)
+                num_provinces-=1
+    
+    return num_provinces
+
+'''
+    224. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/)
+'''
+def minTaps(self, n: int, ranges: list[int]) -> int:
+    dp = [0]*(n+1)
+    for idx, x in enumerate(ranges):
+        left = max(0, idx-x)
+        right = min(n, idx+x)
+        dp[left] = max(dp[left], right)
+
+    current_end, maxend, num_taps = 0, 0, 0
+    for i in range(n+1):
+        if i > maxend:
+            return -1
+        if i>current_end:
+            num_taps += 1
+            current_end = maxend
+        maxend = max(maxend, dp[i])
+    return num_taps 
+
+'''
+    225. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/)
+'''
+def minDeletions(self, s: str) -> int:
+    char_count, result = [0]*26, 0
+    for c in s:
+        char_count[ord(c)-ord('a')]+=1
+    char_count.sort()
+    for idx in range(24, -1, -1):
+        if char_count[idx] == 0:
+            break
+        if char_count[idx]>=char_count[idx+1]:
+            result += char_count[idx]- char_count[idx+1]+(0 if char_count[idx+1]==0 else 1)
+            char_count[idx]=max(0, char_count[idx+1]-1)
+    return result
+
+'''
+    226. PROBLEM DESCRIPTION (https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/)
+'''
+def sumZero(self, n: int) -> list[int]:
+    result, cur_num = [], 1
+    for i in range(n//2):
+        result.append(cur_num)
+        result.append(-cur_num)
+        cur_num+=1
+    if n%2!=0:
+        result.append(0)
+    return result
+
+'''
+    227. PROBLEM DESCRIPTION (https://leetcode.com/problems/partition-array-into-disjoint-intervals/)
+'''
+def partitionDisjoint(self, nums: list[int]) -> int:
+    max_encountered_list, n, cur_min_encountered, result = nums[:], len(nums), nums[-1], 0
+    for i in range(1, n):
+        max_encountered_list[i] = max(max_encountered_list[i], max_encountered_list[i-1])
+    for i in range(n-2, -1, -1):
+        if max_encountered_list[i]<=cur_min_encountered:
+            result = i+1
+        cur_min_encountered = min(cur_min_encountered, nums[i])
+    return result
+
+'''
+    228. PROBLEM DESCRIPTION (https://leetcode.com/problems/video-stitching/)
+'''
+def videoStitching(self, clips: list[list[int]], time: int) -> int:
+    clips.sort()
+    idx, n, current_end, new_end, num_clips = 0, len(clips), 0, 0, 0
+    while idx<n and current_end<time:
+        num_clips+=1
+        while idx<n and clips[idx][0]<=current_end:
+            new_end = max(new_end, clips[idx][1])
+            idx+=1
+        if new_end == current_end:
+            return -1
+        current_end = new_end
+    return num_clips if current_end >= time else -1
+
+'''
+    229. PROBLEM DESCRIPTION (https://leetcode.com/problems/koko-eating-bananas/)
+'''
+def minEatingSpeed(self, piles: list[int], h: int) -> int:
+    def calculate_days(speed):
+        num_days = 0
+        for p in piles:
+            num_days += p//speed + (0 if p%speed==0 else 1)
+        return num_days
+    
+    left, right = max(1, sum(piles)//h), max(piles)
+    while left<right:
+        mid = (left+right)//2
+        if calculate_days(mid)>h:
+            left = mid+1
+        else:
+            right = mid
+    return left
+
+'''
+    230. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-common-subsequence/)
+'''
+def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+    len1, len2 = len(text1), len(text2)
+    prev_dp = [0]*(len2+1)
+    for idx1 in range(len1-1, -1, -1):
+        next_dp = [0]*(len2+1)
+        for idx2 in range(len2-1, -1, -1):
+            if text1[idx1] == text2[idx2]:
+                next_dp[idx2] = 1 + prev_dp[idx2+1]
+            else:
+                next_dp[idx2] = max(next_dp[idx2+1], prev_dp[idx2])
+        prev_dp = next_dp
+    return prev_dp[0]
+
+'''
+    231. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-number-of-occurrences/)
+'''
+def uniqueOccurrences(self, arr: list[int]) -> bool:
+    num_map, myset = Counter(arr), set()
+    for _, v in num_map.items():
+        if v in myset:
+            return False
+        myset.add(v)
+    return True
+
+'''
+    232. PROBLEM DESCRIPTION (https://leetcode.com/problems/pancake-sorting/)
+'''
+def pancakeSort(self, arr: list[int]) -> list[int]:
+    self.arr, n, result = arr, len(arr), []
+    self.idx_map = [0]*n
+    def flip_helper(n):
+        for i in range((n+1)//2):
+            self.arr[i], self.arr[n-i],  = self.arr[n-i], self.arr[i]
+            self.idx_map[self.arr[i]-1], self.idx_map[self.arr[n-i]-1] = i, n-i
+    for idx, x in enumerate(arr):
+        self.idx_map[x-1] = idx
+    for idx in range(n-1, -1, -1):
+        swap_pos = self.idx_map[idx]
+        if swap_pos!=idx:
+            result.append(swap_pos+1)
+            flip_helper(swap_pos)
+            result.append(idx+1)
+            flip_helper(idx)
+    return result
+
+'''
+    233. PROBLEM DESCRIPTION (https://leetcode.com/problems/cheapest-flights-within-k-stops/)
+'''
+def findCheapestPrice(self, n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:
+    bfs_q, cur_k, price_map, result, reachable_dist_arr = deque([(src,0)]), 0, {}, -1, [-1]*n
+    reachable_dist_arr[src] = 0
+    for src, dest, price in flights:
+        if src not in price_map:
+            price_map[src] = []
+        price_map[src].append([dest, price])
+    while cur_k<=k+1 and bfs_q:
+        cur_level_size = len(bfs_q)
+        for _ in range(cur_level_size):
+            popped_src, current_price = bfs_q.popleft()
+            if popped_src == dst:
+                if result==-1 or result>current_price:
+                    result = current_price
+            for dest, route_price in price_map.get(popped_src, []):
+                if reachable_dist_arr[dest] == -1 or reachable_dist_arr[dest]>route_price+current_price:
+                    bfs_q.append((dest, route_price+current_price))
+                    reachable_dist_arr[dest] = route_price+current_price
+        cur_k+=1
+    return result
+
+'''
+    234. PROBLEM DESCRIPTION (https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/)
+'''
+def kLengthApart(self, nums: list[int], k: int) -> bool:
+    prev = -1
+    for idx, x in enumerate(nums):
+        if x == 1:
+            if prev!=-1 and idx-prev-1<k:
+                return False
+            prev = idx
+    return True
+
+'''
+    235. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/)
+'''
+def maxScore(self, cardPoints: list[int], k: int) -> int:
+    n = len(cardPoints)
+    cur_sum = sum(cardPoints[n-k:])
+    result = cur_sum 
+    for i in range(n-k, n):
+        cur_sum += cardPoints[(i+k)%n] - cardPoints[i]
+        result = max(result, cur_sum)
+    return result
+
+'''
+    236. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/)
+'''
+def numberOfSteps(self, num: int) -> int:
+    steps = 0
+    while num>0:
+        if num%2==0:
+            steps+=1
+        else:
+            steps+=2
+        num >>=1
+    return max(0, steps-1)
+
+'''
+    237. PROBLEM DESCRIPTION (https://leetcode.com/problems/making-a-large-island/)
+'''
+def largestIsland(self, grid: list[list[int]]) -> int:
+    current_island_number, n, island_map, directions, self.grid = 2, len(grid), {}, [(-1,0), (0,-1), (1,0), (0,1)], grid
+    def paint_islands(row, col):
+        self.grid[row][col], island_size = current_island_number, 1
+        for d in directions:
+            new_row, new_col = d[0]+row, d[1]+col
+            if new_row>=0 and new_row<n and new_col>=0 and new_col<n and self.grid[new_row][new_col]==1:
+                island_size += paint_islands(new_row, new_col)
+        return island_size
+    
+    def get_connected_island_size(row, col):
+        current_island_size , visited = 1, set()
+        for d in directions:
+            new_row, new_col = d[0]+row, d[1]+col
+            if new_row>=0 and new_row<n and new_col>=0 and new_col<n:
+                cur_num = self.grid[new_row][new_col]
+                if cur_num not in visited:
+                    current_island_size += island_map.get(cur_num, 0)
+                    visited.add(cur_num)
+        return current_island_size
+
+    for i in range(n):
+        for j in range(n):
+            if self.grid[i][j] == 1:
+                island_size = paint_islands(i, j)
+                island_map[current_island_number] = island_size
+                current_island_number += 1
+        
+    result = max(island_map.values(), default=0)
+    for i in range(n):
+        for j in range(n):
+            if self.grid[i][j]==0:
+                result = max(result, get_connected_island_size(i , j))
+
+    return result
+
+'''
+    238. PROBLEM DESCRIPTION (https://leetcode.com/problems/range-sum-of-bst/)
+'''
+def rangeSumBST(self, root: TreeNode | None, low: int, high: int) -> int:
+    if not root:
+        return 0
+    if root.val < low:
+        return self.rangeSumBST(root.right, low, high)
+    if root.val > high:
+        return self.rangeSumBST(root.left, low, high)
+    return self.rangeSumBST(root.left, low, high) + self.rangeSumBST(root.right, low, high) + root.val
+
+'''
+    239. PROBLEM DESCRIPTION (https://leetcode.com/problems/prison-cells-after-n-days/)
+'''
+def prisonAfterNDays(self, cells: list[int], n: int) -> list[int]:
+    state_dict, state_list = {}, []
+    def get_next_state(cells):
+        new_cells = cells[:]
+        new_cells[0] = new_cells[-1] = 0
+        for i in range(1, 7):
+            new_cells[i] = 1 if cells[i-1] == cells[i+1] else 0
+        return new_cells
+    
+    def get_hashcode(cells):
+        key = 0
+        for b in cells:
+            key = (key << 1) | b
+        return key
+
+    state_dict[get_hashcode(cells)] = 0
+    state_list.append(get_hashcode(cells))
+    for idx in range(1, n+1):
+        next_cell_state = get_next_state(cells)
+        next_cell_hashcode = get_hashcode(next_cell_state)
+        if next_cell_hashcode in state_dict:
+            prev_idx = state_dict[next_cell_hashcode]
+            cycle_len = idx-prev_idx
+            remainder = (n-prev_idx)%cycle_len
+            bitcode = state_list[remainder+prev_idx]
+            return [(bitcode >> i) & 1 for i in range(7, -1, -1)]
+        state_dict[next_cell_hashcode] = idx
+        state_list.append(next_cell_hashcode)
+        cells = next_cell_state
+    return cells
+
+'''
+    240. PROBLEM DESCRIPTION (https://leetcode.com/problems/baseball-game/)
+'''
+def calPoints(self, operations: list[str]) -> int:
+    mydq = deque()
+    for op in operations:
+        if op == "+":
+            mydq.append(mydq[-1]+mydq[-2])
+        elif op == "C":
+            mydq.pop()
+        elif op == "D":
+            mydq.append(mydq[-1]*2)
+        else:
+            mydq.append(int(op))
+    return sum(mydq)
+
+'''
+    241. PROBLEM DESCRIPTION (https://leetcode.com/problems/reorganize-string/)
+'''
+def reorganizeString(self, s: str) -> str:
+    char_dict, majority, n = defaultdict(int), (len(s)+1)//2, len(s)
+    for c in s:
+        char_dict[c]+=1
+    char_dict = dict(sorted(char_dict.items(), key=lambda item: item[1], reverse=True))
+    result, result_idx = ['' for _ in range(n)], 0
+    for c, val in char_dict.items():
+        if val > majority:
+            return ""
+        for count_iter in range(val):
+            if result_idx >= n:
+                result_idx = 1
+            result[result_idx] = c
+            result_idx+=2
+    return "".join(result)
+
+'''
+    242. PROBLEM DESCRIPTION (https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/)
+'''
+def minAddToMakeValid(self, s: str) -> int:
+    open_brackets, result = 0, 0
+    for c in s:
+        if c == '(':
+            open_brackets +=1
+        else:
+            if open_brackets == 0:
+                result+=1
+            else:
+                open_brackets-=1
+    return result + open_brackets
+
+'''
+    243. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-repeating-character-replacement/)
+'''
+def characterReplacement(self, s: str, k: int) -> int:
+    char_map, start_idx, n, result, end_idx, max_freq = defaultdict(int), 0, len(s), 0, 0, 0
+    while end_idx<n:
+        char_map[s[end_idx]]+=1
+        max_freq = max(max_freq, char_map[s[end_idx]])
+        if end_idx-start_idx+1-max_freq>k:
+            char_map[s[start_idx]]-=1
+            start_idx+=1
+        result = max(result, end_idx-start_idx+1)
+        end_idx+=1
+    return result
+
+'''
+    244. PROBLEM DESCRIPTION (https://leetcode.com/problems/set-matrix-zeroes/)
+'''
+def setZeroes(self, matrix: list[list[int]]) -> None:
+    """
+    Do not return anything, modify matrix in-place instead.
+    """
+    m, n = len(matrix), len(matrix[0])
+    row_set_flag, col_set_flag = [1]*m, [1]*n
+    for i in range(m):
+        for j in range(n):
+            if matrix[i][j]==0:
+                row_set_flag[i] = 0
+                col_set_flag[j] = 0
+    for i in range(m):
+        if row_set_flag[i]==0:
+            for j in range(n):
+                matrix[i][j] = 0
+    for j in range(n):
+        if col_set_flag[j] == 0:
+            for i in range(m):
+                matrix[i][j] = 0
+
+'''
+    245. PROBLEM DESCRIPTION (https://leetcode.com/problems/non-overlapping-intervals/)
+'''
+def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
+    intervals.sort(key = lambda x: x[1])
+    result, cur_end = 0, intervals[0][1]
+    for interval in intervals[1:]:
+        if interval[0]<cur_end:
+            result+=1
+        else:
+            cur_end = interval[1]
+    return result
+
+'''
+    246. PROBLEM DESCRIPTION (https://leetcode.com/problems/rotate-image/)
+'''
+def rotate(self, matrix: list[list[int]]) -> None:
+    """
+    Do not return anything, modify matrix in-place instead.
+    """
+    n = len(matrix)
+    for cur_step in range(n//2):
+        for idx in range(cur_step, n-cur_step-1):
+            prev_value = matrix[cur_step][idx]
+            matrix[cur_step][idx] = matrix[n-1-idx][cur_step]
+            matrix[n-1-idx][cur_step] = matrix[n-1-cur_step][n-1-idx]
+            matrix[n-1-cur_step][n-1-idx] = matrix[idx][n-1-cur_step]
+            matrix[idx][n-1-cur_step] = prev_value
+
+'''
+    247. PROBLEM DESCRIPTION (https://leetcode.com/problems/pacific-atlantic-water-flow/)
+'''
+def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:
+    m, n = len(heights), len(heights[0])
+    
+    def island_explorer(row, col, ocean_reachable):
+        ocean_reachable[row][col] = True
+        for d in directions:
+            new_row, new_col = row+d[0], col+d[1]
+            if new_row>-1 and new_row<m and new_col>-1 and new_col<n and heights[new_row][new_col]>=heights[row][col] and ocean_reachable[new_row][new_col] is None:
+                island_explorer(new_row, new_col, ocean_reachable)
+    
+    pacific_reachable, atlantic_reachable, directions = [[None]*n for _ in range(m)], [[None]*n for _ in range(m)], [(0,-1),(-1,0),(1,0),(0,1)]
+    for i in range(m):
+        island_explorer(i, 0, pacific_reachable)
+    for j in range(n):
+        island_explorer(0, j, pacific_reachable)
+    for i in range(m):
+        island_explorer(i, n-1, atlantic_reachable)
+    for j in range(n):
+        island_explorer(m-1, j, atlantic_reachable)
+    
+    result = []
+    for row_idx in range(m):
+        for col_idx in range(n):
+            if atlantic_reachable[row_idx][col_idx] and pacific_reachable[row_idx][col_idx]:
+                result.append([row_idx, col_idx])
+    return result
+
+'''
+    248. PROBLEM DESCRIPTION (https://leetcode.com/problems/insert-interval/)
+'''
+def insert(self, intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:
+    n = len(intervals)
+    i = 0
+    res = []
+
+    # Case 1: No overlapping before merging intervals
+    while i < n and intervals[i][1] < newInterval[0]:
+        res.append(intervals[i])
+        i += 1
+
+    # Case 2: Overlapping and merging intervals
+    while i < n and newInterval[1] >= intervals[i][0]:
+        newInterval[0] = min(newInterval[0], intervals[i][0])
+        newInterval[1] = max(newInterval[1], intervals[i][1])
+        i += 1
+    res.append(newInterval)
+
+    # Case 3: No overlapping after merging newInterval
+    while i < n:
+        res.append(intervals[i])
+        i += 1
+
+    return res
+
+'''
+    249. PROBLEM DESCRIPTION (https://leetcode.com/problems/squares-of-a-sorted-array/)
+'''
+def sortedSquares(self, nums: list[int]) -> list[int]:
+    result, positive_idx, negative_idx, n = [], 0, 0, len(nums)
+    while positive_idx<n and nums[positive_idx]<0:
+        positive_idx+=1
+    negative_idx = positive_idx-1
+    while negative_idx>=0 and positive_idx<n:
+        if nums[positive_idx]<(0-nums[negative_idx]):
+            result.append(nums[positive_idx]**2)
+            positive_idx+=1
+        else:
+            result.append(nums[negative_idx]**2)
+            negative_idx-=1
+    while positive_idx < n:
+        result.append(nums[positive_idx]**2)
+        positive_idx+=1
+    while negative_idx>=0:
+        result.append(nums[negative_idx]**2)
+        negative_idx-=1
+    return result
+
+'''
+    250. PROBLEM DESCRIPTION (https://leetcode.com/problems/longest-word-in-dictionary/)
+'''
+def longestWord(self, words: list[str]) -> str:
+    class TrieNode:
+        def __init__(self):
+            self.charmap, self.isWord = {k:None for k in string.ascii_lowercase}, False
+        def addWord(self, word):
+            cur_node = self
+            for c in word:
+                if cur_node.charmap[c] is None:
+                    cur_node.charmap[c] = TrieNode()
+                cur_node = cur_node.charmap[c]
+            cur_node.isWord = True
+        
+    def findLargestWord(cur_node, cur_str):
+        if len(self.result) < len(cur_str):
+            self.result = cur_str
+        for c, next_node in cur_node.charmap.items():
+            if next_node is not None and next_node.isWord:
+                findLargestWord(next_node, cur_str+c)
+    
+    root, self.result = TrieNode(), ""
+    for w in words:
+        root.addWord(w)
+    findLargestWord(root, "")
+    return self.result
+
+'''
+    251. PROBLEM DESCRIPTION (https://leetcode.com/problems/all-possible-full-binary-trees/)
+'''
+def allPossibleFBT(self, n: int) -> list[TreeNode | None]:
+    self.map_possibilities = {1:[TreeNode(0)]}
+    if n%2==0:
+        return []
+    def compute_full_binary_trees(n):
+        if n in self.map_possibilities:
+            return self.map_possibilities[n]
+        self.map_possibilities[n] = []
+        for left_nodes in range(1, n-1):
+            right_nodes = n-1-left_nodes
+            left_possibilities = compute_full_binary_trees(left_nodes)
+            right_possibilities = compute_full_binary_trees(right_nodes)
+            for left_subtree in left_possibilities:
+                for right_subtree in right_possibilities:
+                    root = TreeNode()
+                    root.left = left_subtree
+                    root.right = right_subtree
+                    self.map_possibilities[n].append(root)
+        return self.map_possibilities[n]
+
+    return compute_full_binary_trees(n)
+
+'''
+    252. PROBLEM DESCRIPTION (https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/)
+'''
+def tilingRectangle(self, n: int, m: int) -> int:
+    self.result, self.height_remaining = m*n, [n]*m
+    
+    def helper(num_blocks_placed):
+        cur_max_height, start_idx = self.height_remaining[0], 0 
+        for idx, x in enumerate(self.height_remaining):
+            if x > cur_max_height:
+                cur_max_height, start_idx = x, idx
+        cur_max_height = max(self.height_remaining)
+        if cur_max_height == 0:
+            self.result = min(self.result, num_blocks_placed)
+            return
+        if num_blocks_placed+1>=self.result:
+            return
+        
+        end_idx = start_idx
+        while end_idx+1<m and self.height_remaining[end_idx+1]==cur_max_height:
+            end_idx+=1
+        max_square_size = min(end_idx-start_idx+1, cur_max_height)
+        for square_side in range(max_square_size, 0, -1):
+            self.height_remaining[start_idx: start_idx+square_side] = [cur_max_height-square_side]*square_side
+            helper(num_blocks_placed+1)
+            self.height_remaining[start_idx: start_idx+square_side] = [cur_max_height]*square_side
+    
+    helper(0)
+    return self.result
+
+'''
+    253. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/)
+'''
+def numSubseq(self, nums: list[int], target: int) -> int:
+    nums.sort()
+    result, left_idx, right_idx, n, modval = 0, 0, len(nums)-1, len(nums), 10**9+7
+    while left_idx <= right_idx:
+        while right_idx>=left_idx and nums[left_idx]+nums[right_idx]>target:
+            right_idx-=1
+        count_elements = right_idx-left_idx+1
+        if count_elements>0:
+            result = (result+(pow(2, count_elements-1, modval))) % modval
+        left_idx+=1
+    return result
+
+'''
+    254. PROBLEM DESCRIPTION (https://leetcode.com/problems/repeated-dna-sequences/)
+'''
+def findRepeatedDnaSequences(self, s: str) -> list[str]:
+    visited_set, result_set, n = set(), set(), len(s)
+    for i in range(n-9):
+        cur_str = s[i:i+10]
+        if cur_str not in visited_set:
+            visited_set.add(cur_str)
+        else:
+            result_set.add(cur_str)
+    return list(result_set)
+
+'''
+    255. PROBLEM DESCRIPTION (https://leetcode.com/problems/k-closest-points-to-origin/)
+'''
+def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:
+    result = []
+    for p in points:
+        heapq.heappush(result, [-(p[0]**2 +p[1]**2), p[0], p[1]])
+        if len(result)>k:
+            heapq.heappop(result)
+    
+    return [[ext_p[1], ext_p[2]] for ext_p in result]
+
+'''
+    256. PROBLEM DESCRIPTION (https://leetcode.com/problems/sort-array-by-parity/)
+'''
+def sortArrayByParity(self, nums: list[int]) -> list[int]:
+    left_idx, right_idx = 0, len(nums)-1
+    while left_idx < right_idx:
+        if nums[left_idx]%2==0:
+            left_idx+=1
+        elif nums[right_idx]%2!=0:
+            right_idx-=1
+        else:
+            nums[left_idx], nums[right_idx] = nums[right_idx], nums[left_idx]
+            left_idx, right_idx = left_idx+1, right_idx-1
+    return nums
+
+'''
+    257. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/)
+'''
 
 def main():
     print("Entering Main")
