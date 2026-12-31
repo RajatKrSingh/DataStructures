@@ -4698,6 +4698,493 @@ def sortArrayByParity(self, nums: list[int]) -> list[int]:
 '''
     257. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/)
 '''
+def maximumScore(self, nums: list[int], multipliers: list[int]) -> int:
+    n, m = len(nums), len(multipliers)
+    dp = [[float('-inf')] * (m+1) for _ in range(m+1)]
+    dp[0][0] = 0
+
+    for multiplier_cur_count in range(1, m+1):
+        cur_mult = multipliers[multiplier_cur_count-1]
+
+        for elements_from_front in range(multiplier_cur_count+1):
+            elements_from_rear = multiplier_cur_count - elements_from_front
+
+            # Pick from front
+            if elements_from_front > 0:
+                dp[multiplier_cur_count][elements_from_front] = max(
+                    dp[multiplier_cur_count][elements_from_front],
+                    dp[multiplier_cur_count-1][elements_from_front-1]
+                    + nums[elements_from_front-1] * cur_mult
+                )
+
+            # Pick from rear
+            if elements_from_rear > 0:
+                dp[multiplier_cur_count][elements_from_front] = max(
+                    dp[multiplier_cur_count][elements_from_front],
+                    dp[multiplier_cur_count-1][elements_from_front]
+                    + nums[n-elements_from_rear] * cur_mult
+                )
+    return max(dp[m])
+
+'''
+    258. PROBLEM DESCRIPTION (https://leetcode.com/problems/largest-perimeter-triangle/)
+'''
+def largestPerimeter(self, nums: list[int]) -> int:
+        nums.sort()
+        for i in range(len(nums)-3, -1, -1):
+            if nums[i]+nums[i+1]>nums[i+2]:
+                return nums[i]+nums[i+1]+nums[i+2]
+        return 0
+
+'''
+    259. PROBLEM DESCRIPTION (https://leetcode.com/problems/duplicate-zeros/)
+'''
+def duplicateZeros(self, arr: list[int]) -> None:
+    """
+    Do not return anything, modify arr in-place instead.
+    """
+    total_count, n, idx = 0, len(arr), 0
+    while total_count < n:
+        if arr[idx] == 0:
+            total_count+=2
+        else:
+            total_count+=1
+        idx+=1
+    idx-=1
+    total_count-=1
+    for i in range(idx, -1, -1):
+        if arr[i]==0:
+            if total_count==n:
+                total_count-=1
+            else:
+                arr[total_count] = 0
+                total_count-=1
+        arr[total_count] = arr[i]
+        total_count-=1
+
+'''
+    260. PROBLEM DESCRIPTION (https://leetcode.com/problems/relative-sort-array/)
+'''
+def relativeSortArray(self, arr1: list[int], arr2: list[int]) -> list[int]:
+    arr1_map, result, result_idx, arr2_set = Counter(arr1), [0]*len(arr1), 0, set(arr2)
+    for x in arr2:
+        cur_occurrence_count = arr1_map.get(x, 0)
+        for i in range(cur_occurrence_count):
+            result[result_idx] = x
+            result_idx+=1
+    unsorted_start_idx = result_idx
+    for x in arr1:
+        if x not in arr2_set:
+            result[result_idx] = x
+            result_idx+=1
+    result[unsorted_start_idx:] = sorted(result[unsorted_start_idx:])
+    return result
+
+'''
+    261. PROBLEM DESCRIPTION (https://leetcode.com/discuss/interview-question/1469039/Amazon-OA-CountMaximumTeams/1086834)
+'''
+def CountMaximumTeams(self, skills: list[int], maxSkillDifference: int, teamSize: int)-> int:
+    skills.sort()
+    idx, result, n = 0, 0, len(skills)
+    while idx+teamSize<=n:
+        if skills[idx+teamSize-1] - skills[idx] <= maxSkillDifference:
+            result+=1
+            idx+=teamSize
+        else:
+            idx+=1
+    return result
+
+'''
+    262. PROBLEM DESCRIPTION (https://leetcode.com/discuss/interview-question/1501685/AMAZON-or-OA-or-Find-Valid-Discount-Coupons)
+'''
+def findValidCoupons(self, coupon: str)->bool:
+    dq = deque()
+    for c in coupon:
+        if dq and c == dq[-1]:
+            dq.pop()
+        else:
+            dq.append(c)
+    return len(dq)==0
+
+'''
+    263. PROBLEM DESCRIPTION (https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/)
+'''
+def countComponents(self, n: int, edges: list[list[int]]) -> int:
+    self.parent = list(range(n))
+    
+    def getParent(x):
+        parent_x = self.parent[x]
+        if parent_x != x:
+            parent_x = getParent(parent_x)
+        self.parent[x] = parent_x
+        return parent_x
+
+    def union(x, y):
+        parent_x, parent_y = getParent(x), getParent(y)
+        self.parent[parent_x] = parent_y 
+    
+    result = n
+    for e in edges:
+        if getParent(e[0]) != getParent(e[1]):
+            union(e[0], e[1])
+            result-=1
+    return result
+
+'''
+    265. PROBLEM DESCRIPTION (https://leetcode.com/problems/count-nice-pairs-in-an-array/)
+'''
+def countNicePairs(self, nums: list[int]) -> int:
+    map_count, result, modval = defaultdict(int), 0, 1_000_000_007
+    for num in nums:
+        rev_x, x, mult_factor = 0, num, 1
+        while x>0:
+            rev_x = rev_x*10 + x%10
+            mult_factor*=10
+            x//=10
+        map_count[num-rev_x]+=1
+    for val in map_count.values():
+        result = (result + (val*(val-1)/2)%modval)%modval
+    return int(result)
+
+'''
+    266. PROBLEM DESCRIPTION (https://leetcode.com/problems/rotating-the-box/)
+'''
+def rotateTheBox(self, boxGrid: list[list[str]]) -> list[list[str]]:
+    m, n = len(boxGrid), len(boxGrid[0])
+    result = [['.']*m for _ in range(n)]
+    for row_idx in range(m):
+        result_row = n
+        for col_idx in range(n-1, -1, -1):
+            cur_cell = boxGrid[row_idx][col_idx]
+            if cur_cell == '*':
+                result_row = col_idx
+                result[result_row][m-1-row_idx] = cur_cell
+            elif cur_cell == '#':
+                result_row-=1
+                result[result_row][m-1-row_idx] = cur_cell
+    return result
+
+'''
+    266_2. PROBLEM DESCRIPTION (https://leetcode.com/problems/squirrel-simulation/description/)
+'''
+def minDistance(self, height: int, width: int, tree: list[int], squirrel: list[int], nuts: list[list[int]]) -> int:
+
+    def get_dist_bw_points(x: list[int], y: list[int])-> int:
+        return abs(x[0]-y[0]) + abs(x[1]-y[1])
+
+    min_path_distance = get_dist_bw_points(squirrel,nuts[0]) - get_dist_bw_points(tree, nuts[0])
+    total_dist = 2*get_dist_bw_points(tree, nuts[0])
+    for nut in nuts[1:]:
+        cur_squirrel_dist, cur_tree_dist = get_dist_bw_points(squirrel, nut), get_dist_bw_points(nut, tree)
+        cur_min_path_dist = cur_squirrel_dist - cur_tree_dist
+        if cur_min_path_dist < min_path_distance:
+            min_path_distance= cur_min_path_dist
+        total_dist += 2*cur_tree_dist
+    return total_dist + min_path_distance
+
+'''
+    267. PROBLEM DESCRIPTION (https://leetcode.com/problems/maximal-network-rank/)
+'''
+def maximalNetworkRank(self, n: int, roads: list[list[int]]) -> int:
+    adj_matrix, node_rank_list, result = [[0]*n for _ in range(n)], [0]*n, 0
+    for r in roads:
+        adj_matrix[r[0]][r[1]] = 1
+        adj_matrix[r[1]][r[0]] = 1
+        node_rank_list[r[0]]+=1
+        node_rank_list[r[1]]+=1
+    for i in range(n):
+        for j in range(i+1, n):
+            result = max(result, node_rank_list[i]+node_rank_list[j]- (1 if adj_matrix[i][j]==1 else 0))
+    return result
+
+'''
+    268. PROBLEM DESCRIPTION (https://leetcode.com/problems/unique-paths-iii/)
+'''
+def uniquePathsIII(self, grid: list[list[int]]) -> int:
+    m, n, directions = len(grid), len(grid[0]), [(0,1),(1,0),(-1,0),(0,-1)]
+    self.visited = [[False] * n for _ in range(m)]
+    start_row, start_col, destination_row, destination_col, total_squares_remaining = 0, 0, 0, 0, 0
+    for row_idx in range(m):
+        for col_idx in range(n):
+            cell = grid[row_idx][col_idx]
+            if cell == -1:
+                continue
+            total_squares_remaining +=1
+            if cell == 1:
+                start_row, start_col = row_idx, col_idx
+            elif cell == 2:
+                destination_row, destination_col = row_idx, col_idx
+
+    def bfs(row, col, total_squares_remaining):
+        if total_squares_remaining == 1:
+            return 1
+        if row ==start_row and col==start_col:
+            return 0
+        self.visited[row][col] = True
+        cur_paths = 0
+        for d in directions:
+            new_row, new_col = row+d[0], col+d[1]
+            if new_row>-1 and new_col>-1 and new_row<m and new_col<n and not self.visited[new_row][new_col] and grid[new_row][new_col]!=-1:
+                cur_paths += bfs(new_row, new_col, total_squares_remaining-1)
+        self.visited[row][col] = False
+        return cur_paths
+
+    return bfs(destination_row, destination_col, total_squares_remaining)
+
+'''
+    269. PROBLEM DESCRIPTION (https://leetcode.com/problems/clone-graph/)
+'''
+def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:
+    self.duplicate_map = {}
+
+    def dfs_createNode(node):
+        if not node:
+            return None
+        cur_val = node.val
+        if cur_val in self.duplicate_map:
+            return self.duplicate_map[cur_val]
+        duplicate_node = Node(cur_val)
+        self.duplicate_map[cur_val] = duplicate_node
+        for x in node.neighbors:
+            duplicate_node.neighbors.append(dfs_createNode(x))
+        return duplicate_node
+    
+    return dfs_createNode(node)
+
+'''
+    270. PROBLEM DESCRIPTION (https://leetcode.com/problems/integer-to-english-words/)
+'''
+def numberToWords(self, num: int) -> str:
+    under_ten_list = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
+    under_twenty_list = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"]
+    under_hundred_list = ["", "Ten", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
+
+    def count_helper(num: int)->str:
+        if num <10:
+            return under_ten_list[num]
+        elif num <20:
+            return under_twenty_list[num-10]
+        elif num<100:
+            return (under_hundred_list[num//10]+" "+count_helper(num%10)).strip()
+        elif num<1000:
+            return (under_ten_list[num//100] + " Hundred "+ count_helper(num%100)).strip()
+        elif num<1_000_000:
+            return (count_helper(num//1000) + " Thousand "+ count_helper(num%1000)).strip()
+        elif num<1_000_000_000:
+            return (count_helper(num//1_000_000) + " Million "+ count_helper(num%1_000_000)).strip()
+        else:
+            return (count_helper(num//1_000_000_000) + " Billion "+ count_helper(num%1_000_000_000)).strip()
+
+    if num == 0:
+        return "Zero"
+    return count_helper(num)
+
+'''
+    271. PROBLEM DESCRIPTION (https://leetcode.com/problems/meeting-rooms-ii/)
+'''
+def minMeetingRooms(self, intervals: list[list[int]]) -> int:
+    intervals.sort()
+    myheap, result = [], 0
+    for interval in intervals:
+        while myheap and myheap[0]<=interval[0]:
+            heapq.heappop(myheap)
+        heapq.heappush(myheap, interval[1])
+        result = max(result, len(myheap))
+    return result
+
+'''
+    272. PROBLEM DESCRIPTION (https://leetcode.com/problems/the-maze-ii/)
+'''
+def shortestDistance(self, maze: list[list[int]], start: list[int], destination: list[int]) -> int:
+    directions, visited_map, result, m, n, myheap = [(1,0),(0,1),(-1,0),(0,-1)] , {}, -1, len(maze), len(maze[0]), [(0,start[0], start[1])]
+    
+    if maze[start[0]][start[1]]==1 or maze[destination[0]][destination[1]]==1:
+        return -1
+    while myheap:
+        popped_distance, popped_row, popped_col = heapq.heappop(myheap)
+        if popped_distance > visited_map.get(popped_row*n+popped_col, m*n):
+            continue
+        if popped_row == destination[0] and popped_col == destination[1]:
+            if result == -1 or result > popped_distance:
+                result = popped_distance
+            return result
+        visited_map[popped_row*n +popped_col]=popped_distance
+        for d in directions:
+            cur_row, cur_col, reached_row, reached_col = popped_row+d[0], popped_col+d[1], popped_row, popped_col
+            while cur_row < m and cur_row>=0 and cur_col<n and cur_col>=0 and maze[cur_row][cur_col]==0:
+                reached_row, reached_col = cur_row, cur_col
+                cur_row, cur_col = cur_row+d[0], cur_col+d[1]
+            current_cost = popped_distance+abs(reached_row-popped_row)+abs(reached_col-popped_col)
+            if reached_row*n+reached_col not in visited_map or current_cost<visited_map[reached_row*n+reached_col]:
+                heapq.heappush(myheap, (current_cost, reached_row, reached_col))
+    return -1
+
+'''
+    273. PROBLEM DESCRIPTION (https://leetcode.com/problems/swap-nodes-in-pairs/)
+'''
+def swapPairs(self, head: ListNode | None) -> ListNode | None:
+    if head is None or head.next is None:
+        return head
+    dummy_head, return_node = ListNode(), head.next
+    dummy_head.next = head
+    while dummy_head.next is not None and dummy_head.next.next is not None:
+        first_node, second_node = dummy_head.next, dummy_head.next.next
+        first_node.next = second_node.next
+        second_node.next = first_node
+        dummy_head.next = second_node
+        dummy_head = first_node
+    return return_node
+
+'''
+    273_2. PROBLEM DESCRIPTION (https://leetcode.com/problems/4sum/)
+'''
+def fourSum(self, nums: list[int], target: int) -> list[list[int]]:
+    nums.sort()
+    n, result = len(nums), []
+    for idx1 in range(n-3):
+        if idx1>0 and nums[idx1-1]==nums[idx1]:
+            continue
+        for idx2 in range(idx1+1, n-2):
+            if idx2-1>idx1 and nums[idx2-1]==nums[idx2]:
+                continue
+            remaining_target = target - nums[idx1] - nums[idx2]
+            idx3, idx4 = idx2+1, n-1
+            while idx3<idx4:
+                cur_sum = nums[idx3]+nums[idx4]
+                if remaining_target < cur_sum:
+                    idx4-=1
+                elif remaining_target > cur_sum:
+                    idx3+=1
+                elif idx4-1>idx3 and nums[idx4]==nums[idx4-1]:
+                    idx4-=1
+                elif idx3+1<idx4  and nums[idx3]==nums[idx3+1]:
+                    idx3+=1
+                else:
+                    result.append([nums[idx1], nums[idx2], nums[idx3], nums[idx4]])
+                    idx3+=1
+                    idx4-=1
+    return result
+
+'''
+    274. PROBLEM DESCRIPTION (https://leetcode.com/problems/reverse-nodes-in-k-group/)
+'''
+def reverseKGroup(self, head: ListNode | None, k: int) -> ListNode | None:
+    prev, new_last_node, next_node = None, head, head
+    for i in range(k):
+        if not next_node:
+            return head
+        next_node = next_node.next
+    
+    for i in range(k):
+        next_node, head.next = head.next, prev
+        prev, head = head, next_node
+
+    new_last_node.next = self.reverseKGroup(head, k)
+    return prev
+
+'''
+    275. PROBLEM DESCRIPTION (https://leetcode.com/problems/jump-game-ii/)
+'''
+def jump(self, nums: list[int]) -> int:
+    n = len(nums)
+    dp = [n+1]*n
+    dp[0] = 0
+    for i, x in enumerate(nums):
+        for update_idx in range(i+1, min(i+x+1, n)):
+            dp[update_idx] = min(dp[update_idx], dp[i]+1)
+    return dp[n-1]
+
+'''
+    276. PROBLEM DESCRIPTION (https://leetcode.com/problems/rotate-list/)
+'''
+def rotateRight(self, head: ListNode | None, k: int) -> ListNode | None:
+    if k==0 or not head:
+        return head
+    slow_ptr, fast_ptr, size_list = head, head, 1
+    while fast_ptr.next:
+        size_list+=1
+        fast_ptr = fast_ptr.next
+    k %= size_list
+    if k==0:
+        return head
+    fast_ptr.next = head
+    offset_size = size_list - k
+    for _ in range(offset_size-1):
+        slow_ptr = slow_ptr.next
+    new_head, slow_ptr.next = slow_ptr.next, None
+    return new_head
+
+'''
+    277. PROBLEM DESCRIPTION (https://leetcode.com/problems/same-tree/)
+'''
+def isSameTree(self, p: TreeNode | None, q: TreeNode | None) -> bool:
+    if not p and not q:
+        return True
+    if not p or not q:
+        return False
+    return p.val==q.val and self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+
+'''
+    278. PROBLEM DESCRIPTION (https://leetcode.com/problems/wildcard-matching/)
+'''
+def isMatch(self, s: str, p: str) -> bool:
+    s_index, p_index, s_len, p_len = 0, 0, len(s), len(p)
+    star_position, cur_match_idx = -1, 0
+    while s_index < s_len:
+        cur_s = s[s_index]
+        if p_index<p_len and (cur_s == p[p_index] or p[p_index]=='?'):
+            p_index+=1
+            s_index+=1
+        elif p_index<p_len and p[p_index]=='*':
+            star_position = p_index
+            cur_match_idx = s_index
+            p_index+=1
+        elif star_position!=-1:
+            cur_match_idx+=1
+            s_index = cur_match_idx
+            p_index = star_position+1
+        else:
+            return False
+    while p_index<p_len and p[p_index]=='*':
+        p_index+=1
+    return p_index==p_len
+
+'''
+    279. PROBLEM DESCRIPTION (https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/)
+'''
+def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
+    self.preorder_idx = 0
+    def helper(inorder_idx_start: int, inorder_idx_end: int)->int:
+        if inorder_idx_start>inorder_idx_end:
+            return None
+        cur_inorder_idx = inorder_idx_start
+        while cur_inorder_idx < inorder_idx_end and inorder[cur_inorder_idx]!=preorder[self.preorder_idx]:
+            cur_inorder_idx+=1
+        root = TreeNode(preorder[self.preorder_idx])
+        self.preorder_idx+=1
+        root.left = helper(inorder_idx_start, cur_inorder_idx-1)
+        root.right = helper(cur_inorder_idx+1 , inorder_idx_end)
+        return root
+    
+    return helper(0, len(preorder)-1)
+
+'''
+    280. PROBLEM DESCRIPTION (https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/)
+'''
+def buildTree(self, inorder: list[int], postorder: list[int]) -> TreeNode | None:
+    self.postorder_idx, val_map = len(postorder)-1, {x:i for i,x in enumerate(inorder)}
+
+    def helper(inorder_start_idx: int, inorder_end_idx: int)->TreeNode:
+        if inorder_start_idx > inorder_end_idx:
+            return None
+        cur_num = postorder[self.postorder_idx]
+        mid_point, root = val_map[cur_num], TreeNode(cur_num)
+        self.postorder_idx-=1
+        root.right = helper(mid_point+1, inorder_end_idx)
+        root.left = helper(inorder_start_idx, mid_point-1)
+        return root
+
+    return helper(0, self.postorder_idx)
 
 def main():
     print("Entering Main")
